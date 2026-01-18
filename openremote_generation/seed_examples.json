@@ -1,0 +1,123 @@
+[
+  {
+    "id": "OR-SEQ-001",
+    "prompt": "Design a sequence where a temperature sensor (Agent) updates an Asset attribute, which then triggers a When-Then rule to send a notification.",
+    "openremote_context": {
+      "allowed_components": ["Agent", "Manager", "Asset", "Rules Engine", "Notification Service"],
+      "doc_snippets": ["Agents communicate with the Manager to update Asset attributes.", "When-Then rules monitor attribute state changes."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant Agent\n    participant Manager\n    participant Asset\n    participant RulesEngine as Rules Engine\n    participant NotificationService as Notification Service\n\n    Agent->>Manager: PUBLISH Attribute Update (temp=25)\n    Manager->>Asset: Update State\n    Manager->>RulesEngine: Event (AttributeChanged)\n    RulesEngine->>RulesEngine: Evaluate 'When-Then' Rule\n    RulesEngine->>NotificationService: Trigger Notification\n",
+    "expected_explanation": "The Agent publishes data to the Manager via MQTT/HTTP. The Manager updates the Asset's state. This state change is an event that the Rules Engine subscribes to. The 'When-Then' rule condition is met, causing an action to trigger the Notification Service.",
+    "tags": ["agent", "asset", "rules", "notification"],
+    "difficulty": "easy"
+  },
+  {
+    "id": "OR-SEQ-002",
+    "prompt": "Show the flow of a user authenticating via Keycloak and then querying the Manager API for a list of assets.",
+    "openremote_context": {
+      "allowed_components": ["User", "Keycloak", "Manager API"],
+      "doc_snippets": ["OpenRemote uses Keycloak for identity management.", "Manager API requires a Bearer token."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant User\n    participant Keycloak\n    participant ManagerAPI as Manager API\n\n    User->>Keycloak: Login Request\n    Keycloak-->>User: Return Access Token (JWT)\n    User->>ManagerAPI: GET /api/master/asset (Auth Header)\n    ManagerAPI-->>User: Return Asset List JSON\n",
+    "expected_explanation": "Users must first authenticate with Keycloak to obtain a JWT. This token is presented in the Authorization header when making requests to the Manager API.",
+    "tags": ["auth", "api", "manager"],
+    "difficulty": "easy"
+  },
+  {
+    "id": "OR-SEQ-003",
+    "prompt": "Illustrate a Flow Rule that checks if a door is open for more than 5 minutes before sending an alert.",
+    "openremote_context": {
+      "allowed_components": ["Door Sensor", "Manager", "Rules Engine", "Alert Service"],
+      "doc_snippets": ["Flow rules allow for complex logic including delays and state checks."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant Sensor as Door Sensor\n    participant Manager\n    participant RulesEngine as Rules Engine\n    participant AlertService as Alert Service\n\n    Sensor->>Manager: Update Attribute (door=open)\n    Manager->>RulesEngine: Event (door=open)\n    RulesEngine->>RulesEngine: Start Timer (5 mins)\n    Note over RulesEngine: Wait 5 minutes...\n    RulesEngine->>Manager: Check Attribute (door)\n    Manager-->>RulesEngine: Return (door=open)\n    RulesEngine->>AlertService: Send Alert\n",
+    "expected_explanation": "A Flow rule is suitable here because it needs to maintain state (the timer) and re-evaluate the condition after the delay. If the door is still open after 5 minutes, the action is taken.",
+    "tags": ["rules", "flow", "logic"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "OR-SEQ-004",
+    "prompt": "Demonstrate how a custom Groovy rule can be used to calculate a daily average temperature from asset readings.",
+    "openremote_context": {
+      "allowed_components": ["Asset", "Manager", "Rules Engine"],
+      "doc_snippets": ["Groovy rules provide full scripting capabilities for advanced calculations."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant Manager\n    participant RulesEngine as Rules Engine\n    participant Asset\n\n    Note over RulesEngine: Scheduled Execution (Midnight)\n    RulesEngine->>Manager: Query History (last 24h)\n    Manager-->>RulesEngine: Return Historical Data\n    RulesEngine->>RulesEngine: Calculate Average\n    RulesEngine->>Manager: Update Attribute (daily_avg)\n    Manager->>Asset: Set Attribute Value\n",
+    "expected_explanation": "Groovy rules are often used for scheduled tasks or complex data processing that standard When-Then or Flow rules cannot handle easily. The rule queries historical data, processes it, and writes the result back to an asset attribute.",
+    "tags": ["rules", "groovy", "analytics"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "OR-SEQ-005",
+    "prompt": "Show the provisioning of a new Gateway Asset and the subsequent auto-provisioning of a child Device.",
+    "openremote_context": {
+      "allowed_components": ["Installer", "Manager UI", "Manager", "Gateway", "Device"],
+      "doc_snippets": ["Gateways can auto-provision connected devices."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant Installer\n    participant ManagerUI as Manager UI\n    participant Manager\n    participant Gateway\n    participant Device\n\n    Installer->>ManagerUI: Create Gateway Asset\n    ManagerUI->>Manager: POST /asset (Gateway)\n    Manager-->>Gateway: Sync Configuration\n    Gateway->>Device: Discover Device\n    Gateway->>Manager: Create Child Asset (Device)\n    Manager->>Manager: Register New Asset\n",
+    "expected_explanation": "The Installer manually creates the Gateway asset. Once the Gateway is active and connected, it can discover local devices and instruct the Manager to create corresponding child assets automatically.",
+    "tags": ["provisioning", "gateway", "asset"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "OR-SEQ-006",
+    "prompt": "Design a sequence for a multi-tenant scenario where a Realm Admin updates a user's permissions.",
+    "openremote_context": {
+      "allowed_components": ["Realm Admin", "Manager UI", "Keycloak", "Manager"],
+      "doc_snippets": ["OpenRemote supports multi-tenancy via Realms.", "User management is delegated to Keycloak but managed via Manager UI."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant Admin as Realm Admin\n    participant ManagerUI as Manager UI\n    participant Manager\n    participant Keycloak\n\n    Admin->>ManagerUI: Update User Role\n    ManagerUI->>Manager: PUT /api/master/user/{id}/roles\n    Manager->>Keycloak: Update User Roles\n    Keycloak-->>Manager: Success\n    Manager-->>ManagerUI: Success\n",
+    "expected_explanation": "In a multi-tenant setup, a Realm Admin manages users within their realm. The Manager UI proxies these requests to the Manager, which in turn synchronizes the changes with Keycloak.",
+    "tags": ["multitenancy", "auth", "admin"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "OR-SEQ-007",
+    "prompt": "Explain how an external application subscribes to real-time asset updates via WebSocket.",
+    "openremote_context": {
+      "allowed_components": ["External App", "Manager API"],
+      "doc_snippets": ["The Manager API exposes a WebSocket endpoint for real-time events."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant App as External App\n    participant ManagerAPI as Manager API\n\n    App->>ManagerAPI: Connect WebSocket (/websocket)\n    ManagerAPI-->>App: Connection Established\n    App->>ManagerAPI: Subscribe (AssetId)\n    Note right of ManagerAPI: Asset State Changes\n    ManagerAPI->>App: Push Event (AttributeEvent)\n",
+    "expected_explanation": "External applications can maintain a persistent WebSocket connection to receive real-time updates. They subscribe to specific assets or event types and receive push notifications when changes occur.",
+    "tags": ["api", "websocket", "realtime"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "OR-SEQ-008",
+    "prompt": "Visualize the flow of a 'Protocol Agent' translating a Modbus TCP response to an OpenRemote attribute update.",
+    "openremote_context": {
+      "allowed_components": ["Modbus Device", "Protocol Agent", "Manager"],
+      "doc_snippets": ["Protocol Agents translate specific protocols (like Modbus) into generic OpenRemote attribute updates."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant Device as Modbus Device\n    participant Agent as Protocol Agent\n    participant Manager\n\n    Agent->>Device: Read Holding Register\n    Device-->>Agent: Return Value (e.g., 100)\n    Agent->>Agent: Decode & Normalize\n    Agent->>Manager: Update Attribute (value=100)\n",
+    "expected_explanation": "The Protocol Agent actively polls the Modbus device. Upon receiving a raw value, it decodes it according to the configuration and updates the corresponding attribute in the Manager.",
+    "tags": ["protocol", "modbus", "agent"],
+    "difficulty": "hard"
+  },
+  {
+    "id": "OR-SEQ-009",
+    "prompt": "Show how the Manager handles a 'Write Attribute' request from the UI to a device that is currently offline.",
+    "openremote_context": {
+      "allowed_components": ["User", "Manager UI", "Manager", "Device"],
+      "doc_snippets": ["Attribute writes can be queued or rejected if the target is unreachable."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant User\n    participant ManagerUI as Manager UI\n    participant Manager\n    participant Device\n\n    User->>ManagerUI: Set Setpoint = 22\n    ManagerUI->>Manager: PUT /asset/attribute (value=22)\n    Manager->>Manager: Check Device Status\n    Note over Manager: Device is Offline\n    Manager-->>ManagerUI: Error (Device Unreachable) or Queue\n    Note right of Manager: (Assuming immediate feedback mode)\n",
+    "expected_explanation": "When a user attempts to control a device, the Manager checks the device's connection status. If offline, it typically returns an error to the UI, though some configurations might allow queuing the command.",
+    "tags": ["ui", "control", "error-handling"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "OR-SEQ-010",
+    "prompt": "Design a sequence where a 'Virtual Asset' aggregates power consumption from three physical meters.",
+    "openremote_context": {
+      "allowed_components": ["Meter A", "Meter B", "Meter C", "Manager", "Virtual Asset", "Rules Engine"],
+      "doc_snippets": ["Virtual Assets can represent aggregated data derived from other assets."]
+    },
+    "expected_mermaid": "sequenceDiagram\n    participant MeterA\n    participant MeterB\n    participant MeterC\n    participant Manager\n    participant RulesEngine as Rules Engine\n    participant VirtualAsset\n\n    par Parallel Updates\n        MeterA->>Manager: Update Power (100W)\n        MeterB->>Manager: Update Power (150W)\n        MeterC->>Manager: Update Power (50W)\n    end\n    Manager->>RulesEngine: Event (Any Power Update)\n    RulesEngine->>Manager: Get All Power Values\n    Manager-->>RulesEngine: Returns [100, 150, 50]\n    RulesEngine->>RulesEngine: Sum = 300W\n    RulesEngine->>Manager: Update VirtualAsset (TotalPower=300)\n",
+    "expected_explanation": "Physical meters update their individual states. A rule triggers on any of these updates, fetches the current values of all three, sums them up, and updates a 'TotalPower' attribute on a Virtual Asset.",
+    "tags": ["aggregation", "virtual-asset", "rules"],
+    "difficulty": "hard"
+  }
+]
+

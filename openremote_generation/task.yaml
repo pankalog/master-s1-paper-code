@@ -1,0 +1,17 @@
+task_description: "Generate OpenRemote architecture sequence diagrams"
+task_name: "openremote_architecture_generation"
+
+# This refers to the custom builder we will register in builder.py
+data_builder: "openremote_mermaid_builder"
+
+# Where to find the seed data
+seed_examples:
+  - "openremote_generation/seed_examples.json"
+
+# Output configuration
+output_dir: "output/openremote_generation"
+data_format: "jsonl"
+
+# Generation parameters
+num_outputs_to_generate: 100
+

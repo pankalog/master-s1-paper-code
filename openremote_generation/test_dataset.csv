@@ -1,0 +1,1848 @@
+nl_task_title,nl_task_desc,input_prompt,expected_output,category,complexity,source
+Creating Smart Device Asset via Mobile App,"Purpose: Creating Smart Device Asset via Mobile App
+Main Components: User, Mobile App, Backend for Frontend (BFF), Asset Service, Azure AD, Database
+Interactions:
+1. User Login: User opens the mobile app and authenticates via Azure AD OAuth flow.
+2. Device Discovery: User scans for new smart devices in their location.
+3. Device Selection: User selects a discovered device (e.g., temperature sensor) to add as an asset.
+4. Asset Creation Request: Mobile app sends asset creation request with device details to BFF.
+5. Authentication Validation: BFF validates the user's access token with Azure AD.
+6. Permission Check: BFF verifies user has permission to create assets in their realm.
+7. Asset Type Validation: Asset Service validates the device type and required attributes.
+8. Parent Asset Assignment: If user selected a parent location (e.g., Building), Asset Service verifies it exists.
+9. Database Storage: Asset Service creates the asset record in the database with all metadata.
+10. Success Response: Mobile app displays confirmation with the new asset details.
+11. Error Handling: If validation fails or device already exists, appropriate error message shown to user.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Creating Smart Device Asset via Mobile App
+Main Components: User, Mobile App, Backend for Frontend (BFF), Asset Service, Azure AD, Database
+Interactions:
+1. User Login: User opens the mobile app and authenticates via Azure AD OAuth flow.
+2. Device Discovery: User scans for new smart devices in their location.
+3. Device Selection: User selects a discovered device (e.g., temperature sensor) to add as an asset.
+4. Asset Creation Request: Mobile app sends asset creation request with device details to BFF.
+5. Authentication Validation: BFF validates the user's access token with Azure AD.
+6. Permission Check: BFF verifies user has permission to create assets in their realm.
+7. Asset Type Validation: Asset Service validates the device type and required attributes.
+8. Parent Asset Assignment: If user selected a parent location (e.g., Building), Asset Service verifies it exists.
+9. Database Storage: Asset Service creates the asset record in the database with all metadata.
+10. Success Response: Mobile app displays confirmation with the new asset details.
+11. Error Handling: If validation fails or device already exists, appropriate error message shown to user.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant MA as Mobile App
+participant BFF as Backend for Frontend
+participant AD as Azure AD
+participant AS as Asset Service
+participant DB as Database
+
+Note over U,MA: User Login Flow
+U->>MA: Open Mobile App
+activate MA
+MA->>AD: OAuth Authentication Request
+activate AD
+alt Authentication Successful
+    AD-->>MA: Access Token
+    deactivate AD
+    MA-->>U: Display Home Screen
+    deactivate MA
+    
+    Note over U,MA: Device Discovery Flow
+    U->>MA: Initiate Device Scan
+    activate MA
+    MA->>MA: Scan for Smart Devices
+    MA-->>U: Display Discovered Devices
+    deactivate MA
+    
+    Note over U,MA: Device Selection and Asset Creation
+    U->>MA: Select Device (e.g., Temperature Sensor) & Parent Location
+    activate MA
+    MA->>BFF: POST /assets (Device Details, Parent Asset ID, Access Token)
+    activate BFF
+    
+    Note over BFF,AD: Authentication Validation
+    BFF->>AD: Validate Access Token
+    activate AD
+    alt Token Valid
+        AD-->>BFF: Token Valid (User Info)
+        deactivate AD
+        
+        Note over BFF: Permission Check
+        BFF->>BFF: Verify User Permissions for Asset Creation
+        alt User Has Permission
+            BFF->>AS: POST /assets (Device Details, User ID, Parent Asset ID)
+            activate AS
+            
+            Note over AS: Asset Type Validation
+            AS->>AS: Validate Device Type & Required Attributes
+            alt Asset Type Valid
+                Note over AS,DB: Parent Asset Assignment
+                alt Parent Location Provided
+                    AS->>DB: GET /assets/{parentAssetId}
+                    activate DB
+                    alt Parent Asset Exists
+                        DB-->>AS: Parent Asset Details
+                        deactivate DB
+                        
+                        Note over AS,DB: Database Storage
+                        AS->>DB: INSERT Asset Record (Device Metadata, Parent ID)
+                        activate DB
+                        alt Database Insert Successful
+                            DB-->>AS: Asset Created (Asset ID)
+                            deactivate DB
+                            AS-->>BFF: 201 Created (Asset Details)
+                            deactivate AS
+                            BFF-->>MA: 201 Created (Asset Details)
+                            deactivate BFF
+                            MA-->>U: Display Success (New Asset Details)
+                            deactivate MA
+                        else Database Insert Failed
+                            DB-->>AS: Error (Database Failure)
+                            deactivate DB
+                            AS-->>BFF: 500 Internal Server Error
+                            deactivate AS
+                            BFF-->>MA: 500 Internal Server Error
+                            deactivate BFF
+                            MA-->>U: Error: Unable to Create Asset
+                            deactivate MA
+                        end
+                    else Parent Asset Does Not Exist
+                        DB-->>AS: 404 Not Found
+                        deactivate DB
+                        AS-->>BFF: 404 Not Found (Parent Asset)
+                        deactivate AS
+                        BFF-->>MA: 404 Not Found (Parent Asset)
+                        deactivate BFF
+                        MA-->>U: Error: Parent Location Not Found
+                        deactivate MA
+                    end
+                else No Parent Location
+                    Note over AS,DB: Database Storage
+                    AS->>DB: INSERT Asset Record (Device Metadata, No Parent)
+                    activate DB
+                    alt Database Insert Successful
+                        DB-->>AS: Asset Created (Asset ID)
+                        deactivate DB
+                        AS-->>BFF: 201 Created (Asset Details)
+                        deactivate AS
+                        BFF-->>MA: 201 Created (Asset Details)
+                        deactivate BFF
+                        MA-->>U: Display Success (New Asset Details)
+                        deactivate MA
+                    else Database Insert Failed
+                        DB-->>AS: Error (Database Failure)
+                        deactivate DB
+                        AS-->>BFF: 500 Internal Server Error
+                        deactivate AS
+                        BFF-->>MA: 500 Internal Server Error
+                        deactivate BFF
+                        MA-->>U: Error: Unable to Create Asset
+                        deactivate MA
+                    end
+                end
+            else Asset Type Invalid or Device Already Exists
+                AS-->>BFF: 400 Bad Request (Invalid Type / Duplicate Device)
+                deactivate AS
+                BFF-->>MA: 400 Bad Request (Invalid Type / Duplicate Device)
+                deactivate BFF
+                MA-->>U: Error: Invalid Device or Already Exists
+                deactivate MA
+            end
+        else User Lacks Permission
+            BFF-->>MA: 403 Forbidden (Insufficient Permissions)
+            deactivate BFF
+            MA-->>U: Error: No Permission to Create Assets
+            deactivate MA
+        end
+    else Token Invalid
+        AD-->>BFF: Token Invalid
+        deactivate AD
+        BFF-->>MA: 401 Unauthorized
+        deactivate BFF
+        MA-->>U: Error: Authentication Failed
+        deactivate MA
+    end
+else Authentication Failed
+    AD-->>MA: Authentication Error
+    deactivate AD
+    MA-->>U: Error: Login Failed
+    deactivate MA
+end
+```",asset-management,medium,OpenRemote OpenAPI - Asset Operations
+Acknowledging Critical Alarm on Dashboard,"Purpose: Acknowledging Critical Alarm on Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Alarm Service, Notification Service, Azure AD, Database
+Interactions:
+1. Alarm Notification: User receives push notification about critical alarm (HIGH severity).
+2. Dashboard Access: User opens web dashboard and views alarm list filtered by status OPEN.
+3. Alarm Selection: User clicks on the critical alarm to view details.
+4. Acknowledgment Action: User clicks ""Acknowledge"" button and adds a comment about action taken.
+5. Authentication Check: BFF validates user's session token with Azure AD.
+6. Status Update Request: BFF sends alarm status update (OPEN → ACKNOWLEDGED) to Alarm Service.
+7. State Validation: Alarm Service retrieves current alarm state and validates the status transition.
+8. Database Update: Alarm Service updates alarm status, adds user comment with timestamp.
+9. Notification Broadcast: Notification Service sends update to all subscribed team members.
+10. Dashboard Refresh: User sees updated alarm status and their comment displayed.
+11. Error Cases: Invalid transitions or missing permissions return error messages to user.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Acknowledging Critical Alarm on Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Alarm Service, Notification Service, Azure AD, Database
+Interactions:
+1. Alarm Notification: User receives push notification about critical alarm (HIGH severity).
+2. Dashboard Access: User opens web dashboard and views alarm list filtered by status OPEN.
+3. Alarm Selection: User clicks on the critical alarm to view details.
+4. Acknowledgment Action: User clicks ""Acknowledge"" button and adds a comment about action taken.
+5. Authentication Check: BFF validates user's session token with Azure AD.
+6. Status Update Request: BFF sends alarm status update (OPEN → ACKNOWLEDGED) to Alarm Service.
+7. State Validation: Alarm Service retrieves current alarm state and validates the status transition.
+8. Database Update: Alarm Service updates alarm status, adds user comment with timestamp.
+9. Notification Broadcast: Notification Service sends update to all subscribed team members.
+10. Dashboard Refresh: User sees updated alarm status and their comment displayed.
+11. Error Cases: Invalid transitions or missing permissions return error messages to user.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant WD as Web Dashboard
+participant BFF as Backend for Frontend
+participant AD as Azure AD
+participant AS as Alarm Service
+participant NS as Notification Service
+participant DB as Database
+
+Note over U: User receives push notification about critical alarm (HIGH severity)
+
+U->>WD: Open web dashboard
+activate WD
+WD->>BFF: GET /alarms?status=OPEN
+activate BFF
+BFF->>AS: GET /alarms?status=OPEN
+activate AS
+AS->>DB: Query alarms with status=OPEN
+activate DB
+DB-->>AS: Return alarm list
+deactivate DB
+AS-->>BFF: Return alarm list
+deactivate AS
+BFF-->>WD: Return alarm list
+deactivate BFF
+WD-->>U: Display filtered alarm list
+deactivate WD
+
+Note over U: User selects critical alarm
+
+U->>WD: Click on critical alarm
+activate WD
+WD->>BFF: GET /alarms/{alarmId}
+activate BFF
+BFF->>AS: GET /alarms/{alarmId}
+activate AS
+AS->>DB: Query alarm details
+activate DB
+DB-->>AS: Return alarm details
+deactivate DB
+AS-->>BFF: Return alarm details
+deactivate AS
+BFF-->>WD: Return alarm details
+deactivate BFF
+WD-->>U: Display alarm details
+deactivate WD
+
+Note over U: User acknowledges alarm with comment
+
+U->>WD: Click ""Acknowledge"" button and add comment
+activate WD
+WD->>BFF: POST /alarms/{alarmId}/acknowledge {comment, timestamp}
+activate BFF
+
+Note over BFF: Validate user session
+
+BFF->>AD: Validate session token
+activate AD
+alt Valid Token
+    AD-->>BFF: Token valid with user permissions
+    deactivate AD
+    
+    BFF->>AS: PUT /alarms/{alarmId}/status {status: ACKNOWLEDGED, comment, userId, timestamp}
+    activate AS
+    
+    AS->>DB: Query current alarm state
+    activate DB
+    DB-->>AS: Return current alarm state
+    deactivate DB
+    
+    alt Valid State Transition (OPEN → ACKNOWLEDGED)
+        AS->>DB: Update alarm status, add comment with timestamp
+        activate DB
+        DB-->>AS: Update successful
+        deactivate DB
+        
+        AS-->>BFF: Status updated successfully
+        deactivate AS
+        
+        BFF->>NS: POST /notifications/broadcast {alarmId, status, userId, comment}
+        activate NS
+        NS-->>BFF: Notification queued
+        NS->>NS: Send update to subscribed team members
+        deactivate NS
+        
+        BFF-->>WD: Acknowledgment successful
+        deactivate BFF
+        WD-->>U: Display updated alarm status and comment
+        deactivate WD
+        
+    else Invalid State Transition
+        AS-->>BFF: Error (Invalid state transition)
+        deactivate AS
+        BFF-->>WD: Error (Cannot acknowledge alarm in current state)
+        deactivate BFF
+        WD-->>U: Display error message
+        deactivate WD
+    end
+    
+else Invalid Token or Missing Permissions
+    AD-->>BFF: Error (Invalid token or insufficient permissions)
+    deactivate AD
+    BFF-->>WD: Error (Unauthorized)
+    deactivate BFF
+    WD-->>U: Display error (Authentication failed)
+    deactivate WD
+end
+```",alarm-management,medium,OpenRemote OpenAPI - Alarm Operations
+Viewing Historical Sensor Data in Dashboard,"Purpose: Viewing Historical Sensor Data in Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Query Service, Time-Series Database, Cache Layer, Azure AD
+Interactions:
+1. Dashboard Login: User logs into web dashboard with Azure AD credentials.
+2. Asset Selection: User navigates to a temperature sensor asset page.
+3. Time Range Selection: User selects last 7 days and hourly average aggregation for chart display.
+4. Data Request: Dashboard sends GET request to BFF for historical datapoints.
+5. Token Validation: BFF validates user's access token with Azure AD.
+6. Permission Check: Query Service verifies user has read access to the asset.
+7. Cache Lookup: Query Service checks cache for recent data matching the request.
+8. Database Query: On cache miss, Query Service queries Time-Series Database with aggregation.
+9. Data Aggregation: Database calculates hourly averages for the 7-day period.
+10. Cache Update: Results are cached with 5-minute TTL for faster subsequent requests.
+11. Chart Rendering: Dashboard receives data and renders interactive line chart.
+12. Export Option: User can download data as CSV for offline analysis.
+13. Error Handling: No data available shows empty state; invalid time range returns validation error.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Viewing Historical Sensor Data in Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Query Service, Time-Series Database, Cache Layer, Azure AD
+Interactions:
+1. Dashboard Login: User logs into web dashboard with Azure AD credentials.
+2. Asset Selection: User navigates to a temperature sensor asset page.
+3. Time Range Selection: User selects last 7 days and hourly average aggregation for chart display.
+4. Data Request: Dashboard sends GET request to BFF for historical datapoints.
+5. Token Validation: BFF validates user's access token with Azure AD.
+6. Permission Check: Query Service verifies user has read access to the asset.
+7. Cache Lookup: Query Service checks cache for recent data matching the request.
+8. Database Query: On cache miss, Query Service queries Time-Series Database with aggregation.
+9. Data Aggregation: Database calculates hourly averages for the 7-day period.
+10. Cache Update: Results are cached with 5-minute TTL for faster subsequent requests.
+11. Chart Rendering: Dashboard receives data and renders interactive line chart.
+12. Export Option: User can download data as CSV for offline analysis.
+13. Error Handling: No data available shows empty state; invalid time range returns validation error.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant WD as Web Dashboard
+participant BFF as Backend for Frontend
+participant AD as Azure AD
+participant QS as Query Service
+participant CL as Cache Layer
+participant TSDB as Time-Series Database
+
+Note over U,WD: Dashboard Login
+U->>WD: Login with Azure AD credentials
+activate WD
+WD->>AD: Authenticate user
+activate AD
+alt Authentication Successful
+    AD-->>WD: Access token
+    deactivate AD
+    WD-->>U: Dashboard home page
+else Authentication Failed
+    AD-->>WD: Authentication error
+    deactivate AD
+    WD-->>U: Login failed message
+    deactivate WD
+end
+
+Note over U,WD: Asset Selection and Time Range Configuration
+U->>WD: Navigate to temperature sensor asset page
+activate WD
+WD-->>U: Display asset page
+deactivate WD
+
+U->>WD: Select last 7 days, hourly average aggregation
+activate WD
+
+Note over WD,BFF: Data Request
+WD->>BFF: GET /sensor/historical?assetId=X&range=7d&aggregation=hourly
+activate BFF
+
+Note over BFF,AD: Token Validation
+BFF->>AD: Validate access token
+activate AD
+alt Token Valid
+    AD-->>BFF: Token validated
+    deactivate AD
+    
+    Note over BFF,QS: Permission Check and Data Retrieval
+    BFF->>QS: GET /datapoints?assetId=X&range=7d&aggregation=hourly
+    activate QS
+    
+    QS->>QS: Verify user read access to asset
+    alt User Has Access
+        Note over QS,CL: Cache Lookup
+        QS->>CL: Check cache for data
+        activate CL
+        alt Cache Hit
+            CL-->>QS: Cached data
+            deactivate CL
+            QS-->>BFF: Historical data (from cache)
+            deactivate QS
+            BFF-->>WD: Response (Data: historical datapoints)
+            deactivate BFF
+            WD->>WD: Render interactive line chart
+            WD-->>U: Display chart with data
+            deactivate WD
+        else Cache Miss
+            CL-->>QS: Cache miss
+            deactivate CL
+            
+            Note over QS,TSDB: Database Query and Aggregation
+            QS->>TSDB: Query with aggregation (7 days, hourly average)
+            activate TSDB
+            TSDB->>TSDB: Calculate hourly averages
+            alt Data Available
+                TSDB-->>QS: Aggregated data
+                deactivate TSDB
+                
+                Note over QS,CL: Cache Update
+                QS->>CL: Store data with 5-minute TTL
+                activate CL
+                CL-->>QS: Data cached
+                deactivate CL
+                
+                QS-->>BFF: Historical data
+                deactivate QS
+                BFF-->>WD: Response (Data: historical datapoints)
+                deactivate BFF
+                WD->>WD: Render interactive line chart
+                WD-->>U: Display chart with data
+                deactivate WD
+            else No Data Available
+                TSDB-->>QS: No data found
+                deactivate TSDB
+                QS-->>BFF: No data response
+                deactivate QS
+                BFF-->>WD: Response (No data available)
+                deactivate BFF
+                WD-->>U: Empty state message
+                deactivate WD
+            end
+        end
+    else User No Access
+        QS-->>BFF: Permission denied error
+        deactivate QS
+        BFF-->>WD: Error (Access denied)
+        deactivate BFF
+        WD-->>U: Access denied message
+        deactivate WD
+    end
+else Token Invalid
+    AD-->>BFF: Token validation failed
+    deactivate AD
+    BFF-->>WD: Error (Unauthorized)
+    deactivate BFF
+    WD-->>U: Session expired, please login
+    deactivate WD
+end
+
+Note over U,WD: Export Option
+U->>WD: Request CSV export
+activate WD
+alt Data Available for Export
+    WD->>WD: Convert data to CSV format
+    WD-->>U: Download CSV file
+else No Data to Export
+    WD-->>U: No data available for export
+end
+deactivate WD
+
+Note over U,WD: Error Handling - Invalid Time Range
+U->>WD: Select invalid time range
+activate WD
+WD->>BFF: GET /sensor/historical?assetId=X&range=invalid
+activate BFF
+BFF->>BFF: Validate time range parameter
+BFF-->>WD: Error (Invalid time range)
+deactivate BFF
+WD-->>U: Validation error message
+deactivate WD
+```",data-analytics,medium,OpenRemote OpenAPI - Asset Datapoint Operations
+Creating Temperature Alert Automation Rule,"Purpose: Creating Temperature Alert Automation Rule
+Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database
+Interactions:
+1. Console Access: Facility manager logs into admin console with elevated permissions.
+2. Rule Builder: User navigates to automation rules section and clicks ""Create New Rule"".
+3. Rule Configuration: User configures rule - ""When temperature > 30°C, send email alert"".
+4. Script Writing: User writes Groovy script or uses visual flow builder for the automation logic.
+5. Validation Request: User clicks ""Validate"" to check rule syntax before saving.
+6. Syntax Validation: Validation Service parses the script and checks for syntax errors.
+7. Rule Submission: After successful validation, user clicks ""Deploy"" to activate the rule.
+8. Authentication Check: BFF validates user's admin token with Azure AD.
+9. Compilation: Rule Engine compiles the Groovy script to bytecode.
+10. Runtime Loading: Rule Engine loads the compiled rule into runtime environment.
+11. Event Subscription: Rule subscribes to temperature sensor attribute change events on Event Bus.
+12. Database Persistence: Rule is saved with status DEPLOYED in database.
+13. Confirmation Display: Admin console shows success message with rule ID and status.
+14. Rule Execution: When temperature exceeds 30°C, rule triggers email notification automatically.
+15. Error Cases: Compilation errors show line numbers; runtime errors mark rule as EXECUTION_ERROR.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Creating Temperature Alert Automation Rule
+Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database
+Interactions:
+1. Console Access: Facility manager logs into admin console with elevated permissions.
+2. Rule Builder: User navigates to automation rules section and clicks ""Create New Rule"".
+3. Rule Configuration: User configures rule - ""When temperature > 30°C, send email alert"".
+4. Script Writing: User writes Groovy script or uses visual flow builder for the automation logic.
+5. Validation Request: User clicks ""Validate"" to check rule syntax before saving.
+6. Syntax Validation: Validation Service parses the script and checks for syntax errors.
+7. Rule Submission: After successful validation, user clicks ""Deploy"" to activate the rule.
+8. Authentication Check: BFF validates user's admin token with Azure AD.
+9. Compilation: Rule Engine compiles the Groovy script to bytecode.
+10. Runtime Loading: Rule Engine loads the compiled rule into runtime environment.
+11. Event Subscription: Rule subscribes to temperature sensor attribute change events on Event Bus.
+12. Database Persistence: Rule is saved with status DEPLOYED in database.
+13. Confirmation Display: Admin console shows success message with rule ID and status.
+14. Rule Execution: When temperature exceeds 30°C, rule triggers email notification automatically.
+15. Error Cases: Compilation errors show line numbers; runtime errors mark rule as EXECUTION_ERROR.
+","```sequenceDiagram
+sequenceDiagram
+participant User as Facility Manager
+participant Console as Admin Console
+participant BFF as Backend for Frontend
+participant AAD as Azure AD
+participant VS as Validation Service
+participant RES as Rule Engine Service
+participant EB as Event Bus
+participant DB as Database
+
+Note over User,Console: Console Access
+User->>Console: Login with elevated permissions
+activate Console
+Console->>BFF: POST /auth/login
+activate BFF
+BFF->>AAD: Validate credentials
+activate AAD
+alt Valid Credentials
+    AAD-->>BFF: Authentication token
+    BFF-->>Console: Login successful
+    Console-->>User: Display admin dashboard
+else Invalid Credentials
+    AAD-->>BFF: Authentication failed
+    BFF-->>Console: Error (Invalid credentials)
+    Console-->>User: Error message
+    deactivate AAD
+    deactivate BFF
+    deactivate Console
+end
+
+Note over User,Console: Rule Builder
+User->>Console: Navigate to automation rules
+activate Console
+User->>Console: Click ""Create New Rule""
+Console-->>User: Display rule builder interface
+deactivate Console
+
+Note over User,Console: Rule Configuration
+User->>Console: Configure rule (temperature > 30°C → email alert)
+activate Console
+User->>Console: Write Groovy script / use visual flow builder
+Console-->>User: Show rule configuration
+deactivate Console
+
+Note over User,VS: Validation Request
+User->>Console: Click ""Validate""
+activate Console
+Console->>BFF: POST /rules/validate
+activate BFF
+BFF->>VS: Validate rule syntax
+activate VS
+alt Syntax Valid
+    VS-->>BFF: Validation successful
+    BFF-->>Console: Validation passed
+    Console-->>User: Show validation success
+else Syntax Error
+    VS-->>BFF: Syntax errors with line numbers
+    BFF-->>Console: Validation failed (errors)
+    Console-->>User: Display syntax errors
+    deactivate VS
+    deactivate BFF
+    deactivate Console
+end
+
+Note over User,DB: Rule Submission
+User->>Console: Click ""Deploy""
+activate Console
+Console->>BFF: POST /rules/deploy
+activate BFF
+
+Note over BFF,AAD: Authentication Check
+BFF->>AAD: Validate admin token
+activate AAD
+alt Valid Admin Token
+    AAD-->>BFF: Token valid
+    deactivate AAD
+    
+    Note over RES: Compilation
+    BFF->>RES: Compile Groovy script
+    activate RES
+    alt Compilation Successful
+        RES-->>BFF: Bytecode generated
+        
+        Note over RES: Runtime Loading
+        RES->>RES: Load compiled rule into runtime
+        
+        Note over RES,EB: Event Subscription
+        RES->>EB: Subscribe to temperature sensor events
+        activate EB
+        EB-->>RES: Subscription confirmed
+        deactivate EB
+        
+        Note over RES,DB: Database Persistence
+        RES->>DB: Save rule (status: DEPLOYED)
+        activate DB
+        alt Database Save Successful
+            DB-->>RES: Rule saved (rule_id)
+            RES-->>BFF: Rule deployed successfully (rule_id)
+            deactivate DB
+            deactivate RES
+            
+            Note over Console: Confirmation Display
+            BFF-->>Console: Success (rule_id, status: DEPLOYED)
+            Console-->>User: Display success message with rule ID
+        else Database Save Failed
+            DB-->>RES: Database error
+            deactivate DB
+            RES-->>BFF: Error (Database failure)
+            deactivate RES
+            BFF-->>Console: Error (Failed to persist rule)
+            Console-->>User: Display error message
+        end
+    else Compilation Error
+        RES-->>BFF: Compilation error with line numbers
+        deactivate RES
+        BFF-->>Console: Error (Compilation failed)
+        Console-->>User: Display compilation errors
+    end
+else Invalid Admin Token
+    AAD-->>BFF: Token invalid
+    deactivate AAD
+    BFF-->>Console: Error (Unauthorized)
+    Console-->>User: Error (Authentication failed)
+end
+deactivate BFF
+deactivate Console
+
+Note over EB,User: Rule Execution
+EB->>RES: Temperature attribute change event (value > 30°C)
+activate RES
+alt Rule Execution Successful
+    RES->>RES: Execute rule logic
+    RES->>RES: Trigger email notification
+    RES->>DB: Log execution success
+    activate DB
+    DB-->>RES: Log saved
+    deactivate DB
+    RES-->>EB: Execution completed
+else Runtime Error
+    RES->>DB: Update rule status (EXECUTION_ERROR)
+    activate DB
+    DB-->>RES: Status updated
+    deactivate DB
+    RES-->>EB: Execution failed
+end
+deactivate RES
+```",automation,high,OpenRemote OpenAPI - Rule Operations
+Auto-Provisioning IoT Device via MQTT with mTLS,"Purpose: Auto-Provisioning IoT Device via MQTT with mTLS
+Main Components: IoT Device, MQTT Broker, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Azure AD, Database
+Interactions:
+1. Device Initialization: New IoT device (temperature sensor) powers on with pre-installed X.509 certificate.
+2. Connection Attempt: Device attempts MQTT connection to OpenRemote broker with client certificate.
+3. TLS Handshake: MQTT Broker performs mutual TLS handshake and verifies certificate against CRL.
+4. Certificate Extraction: Authentication Service extracts device ID from certificate CN and realm from OU.
+5. Account Lookup: Authentication Service queries Azure AD to check if service account exists.
+6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account.
+7. Asset Creation: Provisioning Service creates corresponding asset in database with device metadata.
+8. Topic Subscription: Device publishes to provisioning/{deviceID}/request topic.
+9. Configuration Response: Provisioning Service responds on provisioning/{deviceID}/response with asset configuration.
+10. Device Reconnection: Device disconnects and reconnects with provisioned credentials.
+11. Authenticated Session: MQTT Broker accepts authenticated connection and device begins sending telemetry.
+12. Dashboard Visibility: Administrator sees new device appear in asset list automatically.
+13. Error Cases: Invalid certificate shows connection refused; CRL check failure disconnects device.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Auto-Provisioning IoT Device via MQTT with mTLS
+Main Components: IoT Device, MQTT Broker, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Azure AD, Database
+Interactions:
+1. Device Initialization: New IoT device (temperature sensor) powers on with pre-installed X.509 certificate.
+2. Connection Attempt: Device attempts MQTT connection to OpenRemote broker with client certificate.
+3. TLS Handshake: MQTT Broker performs mutual TLS handshake and verifies certificate against CRL.
+4. Certificate Extraction: Authentication Service extracts device ID from certificate CN and realm from OU.
+5. Account Lookup: Authentication Service queries Azure AD to check if service account exists.
+6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account.
+7. Asset Creation: Provisioning Service creates corresponding asset in database with device metadata.
+8. Topic Subscription: Device publishes to provisioning/{deviceID}/request topic.
+9. Configuration Response: Provisioning Service responds on provisioning/{deviceID}/response with asset configuration.
+10. Device Reconnection: Device disconnects and reconnects with provisioned credentials.
+11. Authenticated Session: MQTT Broker accepts authenticated connection and device begins sending telemetry.
+12. Dashboard Visibility: Administrator sees new device appear in asset list automatically.
+13. Error Cases: Invalid certificate shows connection refused; CRL check failure disconnects device.
+","```sequenceDiagram
+sequenceDiagram
+participant Device as IoT Device
+participant Broker as MQTT Broker
+participant BFF as Backend for Frontend
+participant Auth as Authentication Service
+participant Azure as Azure AD
+participant Prov as Provisioning Service
+participant DB as Database
+
+Note over Device: Device Initialization
+Device->>Device: Power on with pre-installed X.509 certificate
+
+Note over Device,Broker: Connection Attempt & TLS Handshake
+Device->>Broker: MQTT CONNECT with client certificate
+activate Broker
+Broker->>Broker: Perform mutual TLS handshake
+Broker->>Broker: Verify certificate against CRL
+
+alt CRL Check Failed
+    Broker-->>Device: Connection Refused (Certificate Revoked)
+    deactivate Broker
+else CRL Check Successful
+    alt Invalid Certificate
+        Broker-->>Device: Connection Refused (Invalid Certificate)
+        deactivate Broker
+    else Valid Certificate
+        Note over Broker,Auth: Certificate Extraction & Validation
+        Broker->>Auth: Validate certificate
+        activate Auth
+        Auth->>Auth: Extract device ID from certificate CN
+        Auth->>Auth: Extract realm from certificate OU
+        
+        Note over Auth,Azure: Account Lookup
+        Auth->>Azure: Query service account for device ID
+        activate Azure
+        
+        alt Account Not Found
+            Azure-->>Auth: Account does not exist
+            deactivate Azure
+            
+            Note over Auth,Prov: Auto-Provision Trigger
+            Auth->>Prov: Trigger auto-provisioning (Device ID, Realm)
+            activate Prov
+            
+            Prov->>Azure: Create service account
+            activate Azure
+            Azure-->>Prov: Service account created
+            deactivate Azure
+            
+            Note over Prov,DB: Asset Creation
+            Prov->>DB: POST /asset (Device metadata)
+            activate DB
+            DB-->>Prov: Asset created successfully
+            deactivate DB
+            
+            Prov-->>Auth: Provisioning completed
+            deactivate Prov
+            Auth-->>Broker: Authentication successful (New device)
+            deactivate Auth
+            Broker-->>Device: CONNACK (Connection Accepted)
+            
+            Note over Device,Prov: Topic Subscription & Configuration
+            Device->>Broker: PUBLISH to provisioning/{deviceID}/request
+            Broker->>Prov: Forward provisioning request
+            activate Prov
+            Prov->>DB: GET /asset/{deviceID}/config
+            activate DB
+            DB-->>Prov: Asset configuration
+            deactivate DB
+            Prov->>Broker: PUBLISH to provisioning/{deviceID}/response (Configuration)
+            deactivate Prov
+            Broker-->>Device: Configuration received
+            
+            Note over Device,Broker: Device Reconnection with Provisioned Credentials
+            Device->>Broker: DISCONNECT
+            deactivate Broker
+            Device->>Broker: MQTT CONNECT with provisioned credentials
+            activate Broker
+            Broker->>Auth: Validate provisioned credentials
+            activate Auth
+            Auth->>Azure: Verify service account
+            activate Azure
+            Azure-->>Auth: Account verified
+            deactivate Azure
+            Auth-->>Broker: Authentication successful
+            deactivate Auth
+            Broker-->>Device: CONNACK (Authenticated Session)
+            
+            Note over Device,Broker: Authenticated Session & Telemetry
+            Device->>Broker: PUBLISH telemetry data
+            Broker->>DB: Store telemetry
+            activate DB
+            DB-->>Broker: Telemetry stored
+            deactivate DB
+            Broker-->>Device: PUBACK
+            deactivate Broker
+            
+            Note over BFF: Dashboard Visibility
+            BFF->>DB: GET /assets (Asset list request)
+            activate DB
+            DB-->>BFF: Asset list with new device
+            deactivate DB
+            BFF-->>BFF: Display new device in dashboard
+            
+        else Account Found
+            Azure-->>Auth: Account exists
+            deactivate Azure
+            Auth-->>Broker: Authentication successful (Existing device)
+            deactivate Auth
+            Broker-->>Device: CONNACK (Connection Accepted)
+            
+            Note over Device,Broker: Authenticated Session & Telemetry
+            Device->>Broker: PUBLISH telemetry data
+            Broker->>DB: Store telemetry
+            activate DB
+            DB-->>Broker: Telemetry stored
+            deactivate DB
+            Broker-->>Device: PUBACK
+            deactivate Broker
+        end
+    end
+end
+```",authentication-iot,high,https://github.com/openremote/openremote/issues/1627
+Connecting Remote Site via Gateway Tunnel,"Purpose: Connecting Remote Site via Gateway Tunnel
+Main Components: Site Administrator, Admin Console, Backend for Frontend (BFF), Gateway Service, Remote Gateway, Azure AD, Database
+Interactions:
+1. Site Setup: Site administrator logs into admin console to connect a remote facility.
+2. Gateway Creation: User clicks ""Add Gateway"" and enters remote site details (name, realm, connection URL).
+3. Credentials Generation: Admin console generates gateway credentials and displays connection token.
+4. Token Distribution: Administrator securely shares connection token with remote site technician.
+5. Remote Installation: Technician installs gateway software on remote site server and inputs token.
+6. Connection Initiation: Remote gateway establishes secure tunnel to central OpenRemote instance.
+7. Authentication: Gateway Service validates connection token with Azure AD.
+8. Tunnel Establishment: Gateway Service creates persistent tunnel for asset synchronization.
+9. Asset Discovery: Remote gateway discovers local assets and sends metadata to central system.
+10. Database Sync: Gateway Service creates remote asset records in central database with realm association.
+11. Cross-Realm Access: Central administrators can now view and manage remote assets through main dashboard.
+12. Status Monitoring: Admin console shows gateway connection status (CONNECTED, DISCONNECTED, ERROR).
+13. Data Flow: Sensor data from remote site flows through tunnel to central time-series database.
+14. Error Handling: Connection failures trigger reconnection attempts; invalid token returns authentication error.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Connecting Remote Site via Gateway Tunnel
+Main Components: Site Administrator, Admin Console, Backend for Frontend (BFF), Gateway Service, Remote Gateway, Azure AD, Database
+Interactions:
+1. Site Setup: Site administrator logs into admin console to connect a remote facility.
+2. Gateway Creation: User clicks ""Add Gateway"" and enters remote site details (name, realm, connection URL).
+3. Credentials Generation: Admin console generates gateway credentials and displays connection token.
+4. Token Distribution: Administrator securely shares connection token with remote site technician.
+5. Remote Installation: Technician installs gateway software on remote site server and inputs token.
+6. Connection Initiation: Remote gateway establishes secure tunnel to central OpenRemote instance.
+7. Authentication: Gateway Service validates connection token with Azure AD.
+8. Tunnel Establishment: Gateway Service creates persistent tunnel for asset synchronization.
+9. Asset Discovery: Remote gateway discovers local assets and sends metadata to central system.
+10. Database Sync: Gateway Service creates remote asset records in central database with realm association.
+11. Cross-Realm Access: Central administrators can now view and manage remote assets through main dashboard.
+12. Status Monitoring: Admin console shows gateway connection status (CONNECTED, DISCONNECTED, ERROR).
+13. Data Flow: Sensor data from remote site flows through tunnel to central time-series database.
+14. Error Handling: Connection failures trigger reconnection attempts; invalid token returns authentication error.
+","```sequenceDiagram
+sequenceDiagram
+    participant SA as Site Administrator
+    participant AC as Admin Console
+    participant BFF as Backend for Frontend
+    participant GS as Gateway Service
+    participant RG as Remote Gateway
+    participant AD as Azure AD
+    participant DB as Database
+
+    Note over SA,AC: Site Setup and Gateway Creation
+    SA->>AC: Login to Admin Console
+    activate AC
+    AC->>BFF: POST /auth/login
+    activate BFF
+    BFF->>AD: Validate credentials
+    activate AD
+    AD-->>BFF: Authentication token
+    deactivate AD
+    BFF-->>AC: Login successful
+    deactivate BFF
+    AC-->>SA: Display dashboard
+    deactivate AC
+
+    SA->>AC: Click ""Add Gateway""
+    activate AC
+    AC-->>SA: Display gateway form
+    deactivate AC
+
+    SA->>AC: Enter remote site details (name, realm, connection URL)
+    activate AC
+    AC->>BFF: POST /gateway/create
+    activate BFF
+    
+    Note over BFF,DB: Credentials Generation
+    BFF->>GS: Generate gateway credentials
+    activate GS
+    GS->>DB: Store gateway configuration
+    activate DB
+    DB-->>GS: Configuration saved
+    deactivate DB
+    GS-->>BFF: Connection token
+    deactivate GS
+    BFF-->>AC: Gateway created with token
+    deactivate BFF
+    AC-->>SA: Display connection token
+    deactivate AC
+
+    Note over SA: Token Distribution
+    SA->>SA: Securely share token with remote technician
+
+    Note over RG: Remote Installation
+    SA->>RG: Install gateway software and input token
+    activate RG
+
+    Note over RG,GS: Connection Initiation
+    RG->>GS: POST /gateway/connect (token)
+    activate GS
+    
+    Note over GS,AD: Authentication
+    GS->>AD: Validate connection token
+    activate AD
+    alt Valid Token
+        AD-->>GS: Token validated
+        deactivate AD
+        
+        Note over GS,DB: Tunnel Establishment
+        GS->>DB: Update gateway status (CONNECTING)
+        activate DB
+        DB-->>GS: Status updated
+        deactivate DB
+        GS-->>RG: Tunnel established
+        GS->>DB: Update gateway status (CONNECTED)
+        activate DB
+        DB-->>GS: Status updated
+        deactivate DB
+        
+        Note over RG,DB: Asset Discovery
+        RG->>GS: POST /assets/discover (metadata)
+        GS->>DB: Create remote asset records with realm association
+        activate DB
+        DB-->>GS: Assets created
+        deactivate DB
+        GS-->>RG: Asset sync successful
+        deactivate GS
+        deactivate RG
+
+        Note over SA,AC: Cross-Realm Access
+        SA->>AC: View remote assets
+        activate AC
+        AC->>BFF: GET /assets?realm=remote
+        activate BFF
+        BFF->>DB: Query remote assets
+        activate DB
+        DB-->>BFF: Remote asset data
+        deactivate DB
+        BFF-->>AC: Asset list
+        deactivate BFF
+        AC-->>SA: Display remote assets in dashboard
+        deactivate AC
+
+        Note over SA,AC: Status Monitoring
+        SA->>AC: Check gateway status
+        activate AC
+        AC->>BFF: GET /gateway/status
+        activate BFF
+        BFF->>DB: Query gateway status
+        activate DB
+        DB-->>BFF: Status: CONNECTED
+        deactivate DB
+        BFF-->>AC: Gateway status
+        deactivate BFF
+        AC-->>SA: Display status (CONNECTED)
+        deactivate AC
+
+        Note over RG,DB: Data Flow
+        RG->>GS: POST /telemetry (sensor data)
+        activate GS
+        GS->>DB: Store time-series data
+        activate DB
+        DB-->>GS: Data stored
+        deactivate DB
+        GS-->>RG: Acknowledgment
+        deactivate GS
+
+    else Invalid Token
+        AD-->>GS: Token validation failed
+        deactivate AD
+        GS->>DB: Update gateway status (ERROR)
+        activate DB
+        DB-->>GS: Status updated
+        deactivate DB
+        GS-->>RG: Error (Authentication failed)
+        deactivate GS
+        deactivate RG
+
+        Note over SA,AC: Error Handling - Invalid Token
+        SA->>AC: Check gateway status
+        activate AC
+        AC->>BFF: GET /gateway/status
+        activate BFF
+        BFF->>DB: Query gateway status
+        activate DB
+        DB-->>BFF: Status: ERROR
+        deactivate DB
+        BFF-->>AC: Gateway status with error
+        deactivate BFF
+        AC-->>SA: Display status (ERROR - Authentication failed)
+        deactivate AC
+    end
+
+    Note over RG,GS: Error Handling - Connection Failure
+    RG->>GS: POST /gateway/connect (reconnection attempt)
+    activate RG
+    activate GS
+    alt Reconnection Successful
+        GS->>DB: Update gateway status (CONNECTED)
+        activate DB
+        DB-->>GS: Status updated
+        deactivate DB
+        GS-->>RG: Reconnection successful
+    else Reconnection Failed
+        GS->>DB: Update gateway status (DISCONNECTED)
+        activate DB
+        DB-->>GS: Status updated
+        deactivate DB
+        GS-->>RG: Error (Connection failed)
+    end
+    deactivate GS
+    deactivate RG
+```",gateway-multi-tenancy,high,OpenRemote OpenAPI - Gateway Operations
+Inviting New User with Role Assignment,"Purpose: Inviting New User with Role Assignment
+Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Email Service, Azure AD, Database
+Interactions:
+1. User Management Access: Administrator navigates to user management section in admin console.
+2. Invite Action: Administrator clicks ""Invite User"" and fills form (email, realm, role).
+3. Role Selection: Administrator selects role from dropdown (e.g., Facility Manager, Read-Only Viewer).
+4. Permission Configuration: Administrator optionally restricts access to specific asset groups.
+5. Invitation Submission: Administrator clicks ""Send Invitation"" to create user account.
+6. Authentication Check: BFF validates administrator's elevated permissions with Azure AD.
+7. User Creation: User Service creates user record in Azure AD with selected role.
+8. Email Notification: Email Service sends invitation email with secure setup link and temporary password.
+9. Database Recording: User Service stores user metadata and role assignments in database.
+10. New User Setup: Invited user clicks link, sets permanent password, and logs in first time.
+11. Dashboard Access: New user sees dashboard customized based on their assigned role and permissions.
+12. Asset Visibility: User can only access assets within their assigned realm and permission scope.
+13. Error Cases: Duplicate email returns error; invalid role assignment shows validation message.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Inviting New User with Role Assignment
+Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Email Service, Azure AD, Database
+Interactions:
+1. User Management Access: Administrator navigates to user management section in admin console.
+2. Invite Action: Administrator clicks ""Invite User"" and fills form (email, realm, role).
+3. Role Selection: Administrator selects role from dropdown (e.g., Facility Manager, Read-Only Viewer).
+4. Permission Configuration: Administrator optionally restricts access to specific asset groups.
+5. Invitation Submission: Administrator clicks ""Send Invitation"" to create user account.
+6. Authentication Check: BFF validates administrator's elevated permissions with Azure AD.
+7. User Creation: User Service creates user record in Azure AD with selected role.
+8. Email Notification: Email Service sends invitation email with secure setup link and temporary password.
+9. Database Recording: User Service stores user metadata and role assignments in database.
+10. New User Setup: Invited user clicks link, sets permanent password, and logs in first time.
+11. Dashboard Access: New user sees dashboard customized based on their assigned role and permissions.
+12. Asset Visibility: User can only access assets within their assigned realm and permission scope.
+13. Error Cases: Duplicate email returns error; invalid role assignment shows validation message.
+","```sequenceDiagram
+sequenceDiagram
+participant Admin as Administrator
+participant Console as Admin Console
+participant BFF as Backend for Frontend
+participant AAD as Azure AD
+participant UserSvc as User Service
+participant EmailSvc as Email Service
+participant DB as Database
+participant NewUser as Invited User
+
+Note over Admin,Console: User Management Access
+Admin->>Console: Navigate to User Management
+activate Console
+Console-->>Admin: Display User Management Interface
+deactivate Console
+
+Note over Admin,Console: Invite User Action
+Admin->>Console: Click ""Invite User""
+activate Console
+Console-->>Admin: Display Invitation Form
+deactivate Console
+
+Admin->>Console: Fill Form (Email, Realm, Role)
+activate Console
+Console-->>Admin: Display Role Dropdown
+deactivate Console
+
+Note over Admin,Console: Role Selection
+Admin->>Console: Select Role (e.g., Facility Manager)
+activate Console
+Console-->>Admin: Display Permission Configuration Options
+deactivate Console
+
+Note over Admin,Console: Permission Configuration
+Admin->>Console: Configure Asset Group Restrictions (Optional)
+activate Console
+Console-->>Admin: Confirm Permission Settings
+deactivate Console
+
+Note over Admin,BFF: Invitation Submission
+Admin->>Console: Click ""Send Invitation""
+activate Console
+Console->>BFF: POST /users/invite (Email, Realm, Role, Permissions)
+activate BFF
+
+Note over BFF,AAD: Authentication Check
+BFF->>AAD: Validate Administrator Permissions
+activate AAD
+alt Administrator Has Elevated Permissions
+    AAD-->>BFF: Permission Validated
+    deactivate AAD
+    
+    Note over BFF,UserSvc: User Creation Process
+    BFF->>UserSvc: POST /users/create (User Details, Role)
+    activate UserSvc
+    
+    UserSvc->>AAD: Create User Account with Role
+    activate AAD
+    alt User Creation Successful
+        AAD-->>UserSvc: User Created (User ID)
+        deactivate AAD
+        
+        Note over UserSvc,DB: Database Recording
+        UserSvc->>DB: INSERT User Metadata and Role Assignments
+        activate DB
+        alt Database Insert Successful
+            DB-->>UserSvc: Record Saved
+            deactivate DB
+            
+            Note over UserSvc,EmailSvc: Email Notification
+            UserSvc->>EmailSvc: POST /email/send-invitation (Email, Setup Link, Temp Password)
+            activate EmailSvc
+            alt Email Sent Successfully
+                EmailSvc-->>UserSvc: Email Sent
+                deactivate EmailSvc
+                
+                UserSvc-->>BFF: User Invitation Successful
+                deactivate UserSvc
+                BFF-->>Console: Success Response
+                Console-->>Admin: Display Success Message
+            else Email Sending Failed
+                EmailSvc-->>UserSvc: Email Service Error
+                deactivate EmailSvc
+                UserSvc-->>BFF: Email Error
+                deactivate UserSvc
+                BFF-->>Console: Error Response (Email Failed)
+                Console-->>Admin: Display Error Message
+            end
+        else Database Insert Failed
+            DB-->>UserSvc: Database Error
+            deactivate DB
+            UserSvc-->>BFF: Database Error
+            deactivate UserSvc
+            BFF-->>Console: Error Response (Database Failed)
+            Console-->>Admin: Display Error Message
+        end
+    else Duplicate Email Error
+        AAD-->>UserSvc: Error (User Already Exists)
+        deactivate AAD
+        UserSvc-->>BFF: Duplicate Email Error
+        deactivate UserSvc
+        BFF-->>Console: Error Response (Duplicate Email)
+        Console-->>Admin: Display Error Message (Duplicate Email)
+    end
+else Administrator Lacks Permissions
+    AAD-->>BFF: Permission Denied
+    deactivate AAD
+    BFF-->>Console: Error Response (Unauthorized)
+    Console-->>Admin: Display Error Message (Insufficient Permissions)
+end
+deactivate BFF
+deactivate Console
+
+Note over NewUser,Console: New User Setup
+NewUser->>Console: Click Invitation Link
+activate Console
+Console-->>NewUser: Display Password Setup Page
+deactivate Console
+
+NewUser->>Console: Set Permanent Password
+activate Console
+Console->>BFF: POST /users/setup-password (User ID, New Password)
+activate BFF
+BFF->>AAD: Update User Password
+activate AAD
+alt Password Update Successful
+    AAD-->>BFF: Password Updated
+    deactivate AAD
+    BFF-->>Console: Setup Complete
+    Console-->>NewUser: Display Login Page
+    deactivate BFF
+    deactivate Console
+    
+    Note over NewUser,Console: First Time Login
+    NewUser->>Console: Login with Credentials
+    activate Console
+    Console->>BFF: POST /auth/login (Credentials)
+    activate BFF
+    BFF->>AAD: Authenticate User
+    activate AAD
+    AAD-->>BFF: Authentication Token
+    deactivate AAD
+    BFF-->>Console: Login Successful (Token, User Profile)
+    deactivate BFF
+    
+    Note over Console,DB: Dashboard Access
+    Console->>BFF: GET /dashboard (Token)
+    activate BFF
+    BFF->>UserSvc: GET /users/permissions (User ID)
+    activate UserSvc
+    UserSvc->>DB: Query User Role and Permissions
+    activate DB
+    DB-->>UserSvc: Role and Permission Data
+    deactivate DB
+    UserSvc-->>BFF: User Permissions
+    deactivate UserSvc
+    BFF-->>Console: Dashboard Data (Customized by Role)
+    deactivate BFF
+    Console-->>NewUser: Display Customized Dashboard
+    deactivate Console
+    
+    Note over NewUser,Console: Asset Visibility
+    NewUser->>Console: Access Assets
+    activate Console
+    Console->>BFF: GET /assets (Token, User Context)
+    activate BFF
+    BFF->>UserSvc: Validate Asset Access Permissions
+    activate UserSvc
+    UserSvc->>DB: Query Asset Permissions (Realm, Asset Groups)
+    activate DB
+    DB-->>UserSvc: Authorized Asset List
+    deactivate DB
+    UserSvc-->>BFF: Filtered Assets
+    deactivate UserSvc
+    BFF-->>Console: Assets within Permission Scope
+    deactivate BFF
+    Console-->>NewUser: Display Authorized Assets Only
+    deactivate Console
+else Password Update Failed
+    AAD-->>BFF: Password Update Error
+    deactivate AAD
+    BFF-->>Console: Error Response
+    deactivate BFF
+    Console-->>NewUser: Display Error Message
+    deactivate Console
+end
+```",user-management,medium,OpenRemote OpenAPI - User Operations
+Sending Multi-Channel Alert for System Event,"Purpose: Sending Multi-Channel Alert for System Event
+Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, Email Service, Push Service, Database
+Interactions:
+1. Critical Event: Temperature sensor detects critical value triggering automation rule.
+2. Notification Request: Rule Engine sends notification request to Notification Service.
+3. Recipient Resolution: Notification Service queries database for subscribed users and their preferences.
+4. Channel Selection: Service identifies user preferences (email, push, both) from user profiles.
+5. Email Dispatch: Email Service sends formatted alert email to subscribed email addresses.
+6. Push Notification: Push Service sends mobile push notification to registered devices.
+7. Mobile Alert: User receives push notification on mobile phone with alert summary.
+8. Notification Badge: Mobile app updates badge count and shows alert in notification center.
+9. Dashboard Banner: User opens web dashboard and sees banner alert at top of screen.
+10. Alert Details: User clicks notification to view full alert details and affected assets.
+11. Action Options: User can acknowledge alert, mute notifications, or adjust threshold settings.
+12. Notification History: All sent notifications logged in database for audit trail.
+13. Error Handling: Failed email delivery retries; unavailable push service logs error.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Sending Multi-Channel Alert for System Event
+Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, Email Service, Push Service, Database
+Interactions:
+1. Critical Event: Temperature sensor detects critical value triggering automation rule.
+2. Notification Request: Rule Engine sends notification request to Notification Service.
+3. Recipient Resolution: Notification Service queries database for subscribed users and their preferences.
+4. Channel Selection: Service identifies user preferences (email, push, both) from user profiles.
+5. Email Dispatch: Email Service sends formatted alert email to subscribed email addresses.
+6. Push Notification: Push Service sends mobile push notification to registered devices.
+7. Mobile Alert: User receives push notification on mobile phone with alert summary.
+8. Notification Badge: Mobile app updates badge count and shows alert in notification center.
+9. Dashboard Banner: User opens web dashboard and sees banner alert at top of screen.
+10. Alert Details: User clicks notification to view full alert details and affected assets.
+11. Action Options: User can acknowledge alert, mute notifications, or adjust threshold settings.
+12. Notification History: All sent notifications logged in database for audit trail.
+13. Error Handling: Failed email delivery retries; unavailable push service logs error.
+","```sequenceDiagram
+sequenceDiagram
+participant User
+participant MobileApp as Mobile App
+participant WebDashboard as Web Dashboard
+participant BFF as Backend for Frontend
+participant RuleEngine as Rule Engine
+participant NotificationService as Notification Service
+participant DB as Database
+participant EmailService as Email Service
+participant PushService as Push Service
+
+Note over RuleEngine: Critical Event Detected
+RuleEngine->>NotificationService: POST /notifications (event: critical_temperature)
+activate NotificationService
+
+Note over NotificationService: Recipient Resolution
+NotificationService->>DB: GET /users/subscribed (event_type: critical_temperature)
+activate DB
+DB-->>NotificationService: Response (user_list, preferences)
+deactivate DB
+
+Note over NotificationService: Channel Selection & Dispatch
+NotificationService->>EmailService: POST /email/send (recipients, alert_data)
+activate EmailService
+NotificationService->>PushService: POST /push/send (device_tokens, alert_data)
+activate PushService
+
+alt Email Delivery Success
+    EmailService-->>NotificationService: Response (email_sent: success)
+else Email Delivery Failed
+    EmailService-->>NotificationService: Response (email_sent: failed)
+    Note over EmailService: Retry email delivery
+    EmailService->>EmailService: Retry mechanism
+    alt Retry Success
+        EmailService-->>NotificationService: Response (email_sent: success)
+    else Retry Failed
+        EmailService-->>NotificationService: Response (email_sent: failed, logged)
+    end
+end
+deactivate EmailService
+
+alt Push Service Available
+    PushService-->>NotificationService: Response (push_sent: success)
+else Push Service Unavailable
+    PushService-->>NotificationService: Response (push_sent: failed)
+    Note over NotificationService: Log push service error
+end
+deactivate PushService
+
+NotificationService->>DB: POST /notifications/log (notification_record)
+activate DB
+DB-->>NotificationService: Response (logged: success)
+deactivate DB
+
+NotificationService-->>RuleEngine: Response (notification_dispatched: success)
+deactivate NotificationService
+
+Note over MobileApp: Mobile Alert Reception
+PushService->>MobileApp: Push Notification (alert_summary)
+activate MobileApp
+MobileApp->>MobileApp: Update badge count
+MobileApp->>MobileApp: Display in notification center
+deactivate MobileApp
+
+Note over User,WebDashboard: User Opens Web Dashboard
+User->>WebDashboard: Access dashboard
+activate WebDashboard
+WebDashboard->>BFF: GET /alerts/active
+activate BFF
+BFF->>DB: GET /alerts (status: active)
+activate DB
+DB-->>BFF: Response (active_alerts)
+deactivate DB
+BFF-->>WebDashboard: Response (alerts_data)
+deactivate BFF
+WebDashboard-->>User: Display banner alert
+deactivate WebDashboard
+
+Note over User: User Interacts with Alert
+User->>MobileApp: Click notification
+activate MobileApp
+MobileApp->>BFF: GET /alerts/{alert_id}/details
+activate BFF
+BFF->>DB: GET /alerts/{alert_id} (include: affected_assets)
+activate DB
+DB-->>BFF: Response (alert_details, assets)
+deactivate DB
+BFF-->>MobileApp: Response (full_alert_data)
+deactivate BFF
+MobileApp-->>User: Display alert details and affected assets
+deactivate MobileApp
+
+Note over User: Action Options
+User->>MobileApp: Select action (acknowledge/mute/adjust)
+activate MobileApp
+MobileApp->>BFF: POST /alerts/{alert_id}/action (action_type, parameters)
+activate BFF
+
+alt Acknowledge Alert
+    BFF->>DB: PUT /alerts/{alert_id} (status: acknowledged)
+    activate DB
+    DB-->>BFF: Response (updated: success)
+    deactivate DB
+    BFF-->>MobileApp: Response (action: acknowledged)
+else Mute Notifications
+    BFF->>DB: PUT /users/{user_id}/preferences (mute: true, alert_type)
+    activate DB
+    DB-->>BFF: Response (updated: success)
+    deactivate DB
+    BFF-->>MobileApp: Response (action: muted)
+else Adjust Threshold Settings
+    BFF->>DB: PUT /rules/{rule_id}/thresholds (new_threshold_values)
+    activate DB
+    DB-->>BFF: Response (updated: success)
+    deactivate DB
+    BFF-->>MobileApp: Response (action: threshold_adjusted)
+end
+deactivate BFF
+
+MobileApp-->>User: Confirmation message
+deactivate MobileApp
+```",notifications,medium,OpenRemote OpenAPI - Notification Operations

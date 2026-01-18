@@ -1,0 +1,4163 @@
+nl_task_title,nl_task_desc,input_prompt,expected_output,category,complexity,source
+Creating Smart Device Asset via Mobile App,"Purpose: Creating Smart Device Asset via Mobile App
+Main Components: User, Mobile App, Backend for Frontend (BFF), Asset Service, Azure AD, Database
+Interactions:
+1. User Login: User opens the mobile app and authenticates via Azure AD OAuth flow.
+2. Device Discovery: User scans for new smart devices in their location.
+3. Device Selection: User selects a discovered device (e.g., temperature sensor) to add as an asset.
+4. Asset Creation Request: Mobile app sends asset creation request with device details to BFF.
+5. Authentication Validation: BFF validates the user's access token with Azure AD.
+6. Permission Check: BFF verifies user has permission to create assets in their realm.
+7. Asset Type Validation: Asset Service validates the device type and required attributes.
+8. Parent Asset Assignment: If user selected a parent location (e.g., Building), Asset Service verifies it exists.
+9. Database Storage: Asset Service creates the asset record in the database with all metadata.
+10. Success Response: Mobile app displays confirmation with the new asset details.
+11. Error Handling: If validation fails or device already exists, appropriate error message shown to user.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Creating Smart Device Asset via Mobile App
+Main Components: User, Mobile App, Backend for Frontend (BFF), Asset Service, Azure AD, Database
+Interactions:
+1. User Login: User opens the mobile app and authenticates via Azure AD OAuth flow.
+2. Device Discovery: User scans for new smart devices in their location.
+3. Device Selection: User selects a discovered device (e.g., temperature sensor) to add as an asset.
+4. Asset Creation Request: Mobile app sends asset creation request with device details to BFF.
+5. Authentication Validation: BFF validates the user's access token with Azure AD.
+6. Permission Check: BFF verifies user has permission to create assets in their realm.
+7. Asset Type Validation: Asset Service validates the device type and required attributes.
+8. Parent Asset Assignment: If user selected a parent location (e.g., Building), Asset Service verifies it exists.
+9. Database Storage: Asset Service creates the asset record in the database with all metadata.
+10. Success Response: Mobile app displays confirmation with the new asset details.
+11. Error Handling: If validation fails or device already exists, appropriate error message shown to user.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant MA as Mobile App
+participant BFF as Backend for Frontend
+participant AD as Azure AD
+participant AS as Asset Service
+participant DB as Database
+
+Note over U,MA: User Login Flow
+U->>MA: Open Mobile App
+activate MA
+MA->>AD: OAuth Authentication Request
+activate AD
+alt Authentication Successful
+    AD-->>MA: Access Token
+    deactivate AD
+    MA-->>U: Display Home Screen
+    
+    Note over U,MA: Device Discovery Flow
+    U->>MA: Initiate Device Scan
+    MA->>MA: Scan for Smart Devices
+    MA-->>U: Display Discovered Devices
+    
+    Note over U,MA: Asset Creation Flow
+    U->>MA: Select Device & Parent Location (Optional)
+    MA->>BFF: POST /asset (Device Details, Access Token)
+    activate BFF
+    
+    Note over BFF,AD: Authentication Validation
+    BFF->>AD: Validate Access Token
+    activate AD
+    alt Token Valid
+        AD-->>BFF: Token Valid (User Claims)
+        deactivate AD
+        
+        Note over BFF: Permission Check
+        BFF->>BFF: Verify Asset Creation Permission
+        alt Permission Granted
+            BFF->>AS: POST /asset (Device Details, User Context)
+            activate AS
+            
+            Note over AS: Asset Type Validation
+            AS->>AS: Validate Device Type & Attributes
+            alt Valid Device Type
+                alt Parent Asset Selected
+                    AS->>DB: GET /asset/{parentId}
+                    activate DB
+                    alt Parent Asset Exists
+                        DB-->>AS: Parent Asset Details
+                        deactivate DB
+                        
+                        Note over AS,DB: Create Asset Record
+                        AS->>DB: POST /asset (Asset Record)
+                        activate DB
+                        alt Asset Created Successfully
+                            DB-->>AS: Asset ID & Metadata
+                            deactivate DB
+                            AS-->>BFF: Success (Asset Details)
+                            deactivate AS
+                            BFF-->>MA: 201 Created (Asset Details)
+                            deactivate BFF
+                            MA-->>U: Display Success & Asset Details
+                        else Database Error
+                            DB-->>AS: Error (Database Failure)
+                            deactivate DB
+                            AS-->>BFF: Error (Storage Failed)
+                            deactivate AS
+                            BFF-->>MA: 500 Internal Server Error
+                            deactivate BFF
+                            MA-->>U: Error: Failed to Create Asset
+                        end
+                    else Parent Asset Not Found
+                        DB-->>AS: Error (Parent Not Found)
+                        deactivate DB
+                        AS-->>BFF: Error (Invalid Parent Asset)
+                        deactivate AS
+                        BFF-->>MA: 404 Not Found
+                        deactivate BFF
+                        MA-->>U: Error: Selected Location Not Found
+                    end
+                else No Parent Asset
+                    Note over AS,DB: Create Asset Without Parent
+                    AS->>DB: POST /asset (Asset Record)
+                    activate DB
+                    alt Asset Created Successfully
+                        DB-->>AS: Asset ID & Metadata
+                        deactivate DB
+                        AS-->>BFF: Success (Asset Details)
+                        deactivate AS
+                        BFF-->>MA: 201 Created (Asset Details)
+                        deactivate BFF
+                        MA-->>U: Display Success & Asset Details
+                    else Device Already Exists
+                        DB-->>AS: Error (Duplicate Asset)
+                        deactivate DB
+                        AS-->>BFF: Error (Asset Already Exists)
+                        deactivate AS
+                        BFF-->>MA: 409 Conflict
+                        deactivate BFF
+                        MA-->>U: Error: Device Already Registered
+                    end
+                end
+            else Invalid Device Type
+                AS-->>BFF: Error (Invalid Device Type/Attributes)
+                deactivate AS
+                BFF-->>MA: 400 Bad Request
+                deactivate BFF
+                MA-->>U: Error: Invalid Device Configuration
+            end
+        else Permission Denied
+            BFF-->>MA: 403 Forbidden
+            deactivate BFF
+            MA-->>U: Error: Insufficient Permissions
+        end
+    else Token Invalid
+        AD-->>BFF: Token Invalid/Expired
+        deactivate AD
+        BFF-->>MA: 401 Unauthorized
+        deactivate BFF
+        MA-->>U: Error: Session Expired, Please Login
+    end
+else Authentication Failed
+    AD-->>MA: Authentication Error
+    deactivate AD
+    MA-->>U: Error: Login Failed
+end
+deactivate MA
+```",asset-management,medium,OpenRemote OpenAPI - Asset Operations
+Bulk Asset Import via Web Portal with Data Validation,"Purpose: Bulk importing multiple assets from CSV file via Web Portal with comprehensive validation
+Main Components: User, Web Portal, Backend for Frontend (BFF), Asset Service, Azure AD, Database, File Storage Service, Validation Engine
+Interactions:
+1. User Login: User accesses web portal and authenticates via Azure AD SAML flow.
+2. File Upload: User navigates to bulk import section and uploads a CSV file containing asset details (up to 500 assets).
+3. File Validation: BFF validates file format, size limits (max 5MB), and column headers against expected schema.
+4. Authentication Check: BFF validates user's session token and refresh if needed with Azure AD.
+5. Permission Verification: BFF confirms user has bulk-import permission for their realm and specific asset types.
+6. Temporary Storage: File Storage Service temporarily stores the CSV for processing.
+7. Data Parsing: Asset Service parses CSV rows and validates each asset entry (name, type, attributes, parent references).
+8. Duplicate Detection: Validation Engine checks if assets with same unique identifiers already exist in database.
+9. Parent Asset Verification: For each asset with parent reference, Asset Service verifies parent exists and user has access.
+10. Attribute Validation: Asset Service validates all required and optional attributes match asset type definitions and data types.
+11. Batch Processing: Valid assets are created in database as a transaction; if any critical error occurs, entire batch rolls back.
+12. Results Report: Web portal displays summary with count of successful imports, warnings (e.g., missing optional fields), and errors with row numbers.
+13. Error Handling: If file format invalid, show format requirements; if duplicate assets found, offer merge or skip options; if parent assets missing, highlight affected rows; if permission insufficient, show specific realm/type restrictions; if database transaction fails, provide retry option with original file.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Bulk importing multiple assets from CSV file via Web Portal with comprehensive validation
+Main Components: User, Web Portal, Backend for Frontend (BFF), Asset Service, Azure AD, Database, File Storage Service, Validation Engine
+Interactions:
+1. User Login: User accesses web portal and authenticates via Azure AD SAML flow.
+2. File Upload: User navigates to bulk import section and uploads a CSV file containing asset details (up to 500 assets).
+3. File Validation: BFF validates file format, size limits (max 5MB), and column headers against expected schema.
+4. Authentication Check: BFF validates user's session token and refresh if needed with Azure AD.
+5. Permission Verification: BFF confirms user has bulk-import permission for their realm and specific asset types.
+6. Temporary Storage: File Storage Service temporarily stores the CSV for processing.
+7. Data Parsing: Asset Service parses CSV rows and validates each asset entry (name, type, attributes, parent references).
+8. Duplicate Detection: Validation Engine checks if assets with same unique identifiers already exist in database.
+9. Parent Asset Verification: For each asset with parent reference, Asset Service verifies parent exists and user has access.
+10. Attribute Validation: Asset Service validates all required and optional attributes match asset type definitions and data types.
+11. Batch Processing: Valid assets are created in database as a transaction; if any critical error occurs, entire batch rolls back.
+12. Results Report: Web portal displays summary with count of successful imports, warnings (e.g., missing optional fields), and errors with row numbers.
+13. Error Handling: If file format invalid, show format requirements; if duplicate assets found, offer merge or skip options; if parent assets missing, highlight affected rows; if permission insufficient, show specific realm/type restrictions; if database transaction fails, provide retry option with original file.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant WP as Web Portal
+participant BFF as Backend for Frontend
+participant AD as Azure AD
+participant FSS as File Storage Service
+participant AS as Asset Service
+participant VE as Validation Engine
+participant DB as Database
+
+Note over U,AD: User Authentication Flow
+U->>WP: Access Web Portal
+activate WP
+WP->>AD: SAML Authentication Request
+activate AD
+AD-->>WP: Authentication Challenge
+deactivate AD
+WP-->>U: Login Page
+deactivate WP
+U->>WP: Submit Credentials
+activate WP
+WP->>AD: Validate Credentials
+activate AD
+alt Authentication Successful
+    AD-->>WP: SAML Token
+    WP-->>U: Dashboard Access
+else Authentication Failed
+    AD-->>WP: Authentication Error
+    deactivate AD
+    WP-->>U: Error (Invalid Credentials)
+    deactivate WP
+end
+deactivate AD
+
+Note over U,BFF: Bulk Import Initiation
+U->>WP: Navigate to Bulk Import Section
+activate WP
+WP-->>U: Display Upload Interface
+deactivate WP
+U->>WP: Upload CSV File (up to 500 assets)
+activate WP
+WP->>BFF: POST /asset/bulk-import (CSV File)
+activate BFF
+
+Note over BFF,FSS: File Validation
+alt File Format Valid
+    alt File Size Valid (≤5MB)
+        alt Column Headers Valid
+            Note over BFF,AD: Session Validation
+            BFF->>AD: Validate Session Token
+            activate AD
+            alt Token Valid
+                AD-->>BFF: Token Confirmed
+            else Token Expired
+                AD->>BFF: Refresh Token
+                BFF->>AD: Request New Token
+                alt Refresh Successful
+                    AD-->>BFF: New Token
+                else Refresh Failed
+                    AD-->>BFF: Session Expired
+                    deactivate AD
+                    BFF-->>WP: Error (Session Expired)
+                    WP-->>U: Redirect to Login
+                    deactivate BFF
+                    deactivate WP
+                end
+            end
+            deactivate AD
+            
+            Note over BFF: Permission Check
+            BFF->>BFF: Check Bulk Import Permission
+            alt Permission Granted for Realm and Asset Types
+                Note over BFF,FSS: Temporary Storage
+                BFF->>FSS: Store CSV Temporarily
+                activate FSS
+                FSS-->>BFF: Storage Confirmation (File ID)
+                deactivate FSS
+                
+                Note over BFF,AS: Data Processing
+                BFF->>AS: Process Bulk Import (File ID)
+                activate AS
+                AS->>FSS: Retrieve CSV File
+                activate FSS
+                FSS-->>AS: CSV Content
+                deactivate FSS
+                
+                Note over AS: Parse CSV Rows
+                AS->>AS: Parse CSV Data
+                AS->>VE: Validate Asset Entries
+                activate VE
+                
+                Note over VE,DB: Duplicate Detection
+                VE->>DB: Check for Duplicate Identifiers
+                activate DB
+                alt No Duplicates Found
+                    DB-->>VE: No Duplicates
+                    VE-->>AS: Validation Results (No Duplicates)
+                else Duplicates Found
+                    DB-->>VE: Duplicate Assets List
+                    deactivate DB
+                    VE-->>AS: Validation Results (Duplicates Detected)
+                    AS-->>BFF: Duplicate Assets Report
+                    BFF-->>WP: Offer Options (Merge/Skip)
+                    WP-->>U: Duplicate Resolution Required
+                    U->>WP: Select Resolution Option
+                    WP->>BFF: Resolution Choice
+                    BFF->>AS: Continue with Resolution
+                end
+                deactivate VE
+                deactivate DB
+                
+                Note over AS,DB: Parent Asset Verification
+                AS->>DB: Verify Parent Asset References
+                activate DB
+                alt All Parent Assets Exist and Accessible
+                    DB-->>AS: Parent Verification Success
+                else Parent Assets Missing or Inaccessible
+                    DB-->>AS: Missing Parent Assets List
+                    deactivate DB
+                    AS-->>BFF: Parent Asset Errors (Row Numbers)
+                    BFF-->>WP: Error Report (Missing Parents)
+                    WP-->>U: Highlight Affected Rows
+                    deactivate AS
+                    deactivate BFF
+                    deactivate WP
+                end
+                deactivate DB
+                
+                Note over AS: Attribute Validation
+                AS->>AS: Validate Required/Optional Attributes
+                alt All Attributes Valid
+                    Note over AS,DB: Batch Processing Transaction
+                    AS->>DB: BEGIN TRANSACTION
+                    activate DB
+                    AS->>DB: Batch Insert Assets
+                    alt Transaction Successful
+                        DB-->>AS: Commit Success (Asset IDs)
+                        AS->>FSS: Delete Temporary File
+                        activate FSS
+                        FSS-->>AS: File Deleted
+                        deactivate FSS
+                        AS-->>BFF: Import Success Report
+                        BFF-->>WP: Success Summary (Counts, Warnings)
+                        WP-->>U: Display Results (Successful Imports)
+                    else Transaction Failed
+                        DB->>DB: ROLLBACK
+                        DB-->>AS: Transaction Error
+                        deactivate DB
+                        AS-->>BFF: Database Error
+                        BFF-->>WP: Transaction Failed
+                        WP-->>U: Error with Retry Option
+                        deactivate AS
+                        deactivate BFF
+                        deactivate WP
+                    end
+                    deactivate DB
+                else Attribute Validation Failed
+                    AS-->>BFF: Attribute Errors (Row Numbers, Details)
+                    deactivate AS
+                    BFF-->>WP: Validation Error Report
+                    WP-->>U: Show Validation Errors with Row Numbers
+                    deactivate BFF
+                    deactivate WP
+                end
+            else Permission Denied
+                BFF-->>WP: Error (Insufficient Permissions)
+                WP-->>U: Show Realm/Type Restrictions
+                deactivate BFF
+                deactivate WP
+            end
+        else Invalid Column Headers
+            BFF-->>WP: Error (Invalid Headers)
+            WP-->>U: Show Expected Schema Requirements
+            deactivate BFF
+            deactivate WP
+        end
+    else File Size Exceeds Limit
+        BFF-->>WP: Error (File Too Large)
+        WP-->>U: Show Size Limit (Max 5MB)
+        deactivate BFF
+        deactivate WP
+    end
+else Invalid File Format
+    BFF-->>WP: Error (Invalid Format)
+    WP-->>U: Show Format Requirements (CSV Required)
+    deactivate BFF
+    deactivate WP
+end
+```",asset-management,high,variation_of_asset-creation-mobile
+Acknowledging Critical Alarm on Dashboard,"Purpose: Acknowledging Critical Alarm on Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Alarm Service, Notification Service, Azure AD, Database
+Interactions:
+1. Alarm Notification: User receives push notification about critical alarm (HIGH severity).
+2. Dashboard Access: User opens web dashboard and views alarm list filtered by status OPEN.
+3. Alarm Selection: User clicks on the critical alarm to view details.
+4. Acknowledgment Action: User clicks ""Acknowledge"" button and adds a comment about action taken.
+5. Authentication Check: BFF validates user's session token with Azure AD.
+6. Status Update Request: BFF sends alarm status update (OPEN → ACKNOWLEDGED) to Alarm Service.
+7. State Validation: Alarm Service retrieves current alarm state and validates the status transition.
+8. Database Update: Alarm Service updates alarm status, adds user comment with timestamp.
+9. Notification Broadcast: Notification Service sends update to all subscribed team members.
+10. Dashboard Refresh: User sees updated alarm status and their comment displayed.
+11. Error Cases: Invalid transitions or missing permissions return error messages to user.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Acknowledging Critical Alarm on Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Alarm Service, Notification Service, Azure AD, Database
+Interactions:
+1. Alarm Notification: User receives push notification about critical alarm (HIGH severity).
+2. Dashboard Access: User opens web dashboard and views alarm list filtered by status OPEN.
+3. Alarm Selection: User clicks on the critical alarm to view details.
+4. Acknowledgment Action: User clicks ""Acknowledge"" button and adds a comment about action taken.
+5. Authentication Check: BFF validates user's session token with Azure AD.
+6. Status Update Request: BFF sends alarm status update (OPEN → ACKNOWLEDGED) to Alarm Service.
+7. State Validation: Alarm Service retrieves current alarm state and validates the status transition.
+8. Database Update: Alarm Service updates alarm status, adds user comment with timestamp.
+9. Notification Broadcast: Notification Service sends update to all subscribed team members.
+10. Dashboard Refresh: User sees updated alarm status and their comment displayed.
+11. Error Cases: Invalid transitions or missing permissions return error messages to user.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant WD as Web Dashboard
+participant BFF as Backend for Frontend
+participant AAD as Azure AD
+participant AS as Alarm Service
+participant DB as Database
+participant NS as Notification Service
+
+Note over U: Receives push notification for critical alarm
+U->>WD: Open Dashboard
+activate WD
+WD->>BFF: GET /alarms?status=OPEN
+activate BFF
+BFF->>AS: GET /alarms?status=OPEN
+activate AS
+AS->>DB: Query alarms with status=OPEN
+activate DB
+DB-->>AS: Return alarm list
+deactivate DB
+AS-->>BFF: Return filtered alarms
+deactivate AS
+BFF-->>WD: Return alarm list (HIGH severity)
+deactivate BFF
+WD-->>U: Display alarm list
+deactivate WD
+
+Note over U: Selects critical alarm to view details
+U->>WD: Click on critical alarm
+activate WD
+WD->>BFF: GET /alarms/{alarmId}
+activate BFF
+BFF->>AS: GET /alarms/{alarmId}
+activate AS
+AS->>DB: Query alarm details
+activate DB
+DB-->>AS: Return alarm details
+deactivate DB
+AS-->>BFF: Return alarm details
+deactivate AS
+BFF-->>WD: Return alarm details
+deactivate BFF
+WD-->>U: Display alarm details
+deactivate WD
+
+Note over U: Clicks Acknowledge button and adds comment
+U->>WD: Click ""Acknowledge"" + Add comment
+activate WD
+WD->>BFF: POST /alarms/{alarmId}/acknowledge {comment, timestamp}
+activate BFF
+
+Note over BFF: Validate user session
+BFF->>AAD: Validate session token
+activate AAD
+alt Valid Token
+    AAD-->>BFF: Token valid + User permissions
+    deactivate AAD
+    
+    alt User has acknowledge permission
+        BFF->>AS: PUT /alarms/{alarmId}/status {status: ACKNOWLEDGED, comment, userId, timestamp}
+        activate AS
+        
+        Note over AS: Retrieve and validate current state
+        AS->>DB: Query current alarm state
+        activate DB
+        DB-->>AS: Return current state (OPEN)
+        deactivate DB
+        
+        alt Valid state transition (OPEN → ACKNOWLEDGED)
+            AS->>DB: UPDATE alarm SET status=ACKNOWLEDGED, comment, userId, timestamp
+            activate DB
+            DB-->>AS: Update successful
+            deactivate DB
+            AS-->>BFF: Acknowledgment successful
+            deactivate AS
+            
+            Note over NS: Broadcast update to team
+            BFF->>NS: POST /notifications/broadcast {alarmId, status, user, comment}
+            activate NS
+            NS-->>BFF: Notification sent
+            deactivate NS
+            
+            BFF-->>WD: Success response with updated alarm
+            deactivate BFF
+            WD-->>U: Display updated status and comment
+            deactivate WD
+            
+            Note over U: Dashboard shows ACKNOWLEDGED status
+            
+        else Invalid state transition
+            AS->>DB: Rollback transaction
+            activate DB
+            DB-->>AS: Rollback complete
+            deactivate DB
+            AS-->>BFF: Error (Invalid state transition)
+            deactivate AS
+            BFF-->>WD: Error (Cannot acknowledge alarm in current state)
+            deactivate BFF
+            WD-->>U: Display error message
+            deactivate WD
+        end
+        
+    else User lacks permission
+        BFF-->>WD: Error (Insufficient permissions)
+        deactivate BFF
+        WD-->>U: Display permission error
+        deactivate WD
+    end
+    
+else Invalid Token
+    AAD-->>BFF: Token invalid
+    deactivate AAD
+    BFF-->>WD: Error (Authentication failed)
+    deactivate BFF
+    WD-->>U: Redirect to login
+    deactivate WD
+end
+```",alarm-management,medium,OpenRemote OpenAPI - Alarm Operations
+Escalating Unresolved Alarm with Priority Change,"Purpose: Escalating Unresolved Alarm with Priority Change
+Main Components: User, Mobile App, Backend for Frontend (BFF), Alarm Service, Escalation Service, Notification Service, Azure AD, Database, Audit Log
+Interactions:
+1. Alarm Review: User opens mobile app and views alarm list filtered by status ACKNOWLEDGED with age > 2 hours.
+2. Alarm Selection: User selects an unresolved alarm to view complete details and history.
+3. Escalation Action: User clicks ""Escalate"" button, changes priority from MEDIUM to CRITICAL, and adds escalation reason.
+4. Authentication Check: BFF validates user's session token and checks escalation permissions with Azure AD.
+5. Permission Validation: Alarm Service verifies user has role-based permission to escalate alarms.
+6. Priority Change Request: BFF sends alarm priority update (MEDIUM → CRITICAL) and status change (ACKNOWLEDGED → ESCALATED) to Alarm Service.
+7. State Validation: Alarm Service retrieves current alarm state and validates both priority and status transitions are allowed.
+8. Database Update: Alarm Service updates alarm priority, status, adds escalation reason with timestamp and user ID.
+9. Escalation Trigger: Escalation Service identifies on-call manager and creates escalation workflow.
+10. Multi-Channel Notification: Notification Service sends urgent notifications via SMS, email, and push to manager and original team.
+11. Audit Trail: System logs escalation action with user details, timestamp, and reason to Audit Log.
+12. Dashboard Refresh: User sees updated alarm with CRITICAL badge, ESCALATED status, and escalation timeline.
+13. Error Cases: Invalid priority transitions, insufficient permissions, or manager unavailability return specific error messages; timeout errors if Escalation Service is unreachable.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Escalating Unresolved Alarm with Priority Change
+Main Components: User, Mobile App, Backend for Frontend (BFF), Alarm Service, Escalation Service, Notification Service, Azure AD, Database, Audit Log
+Interactions:
+1. Alarm Review: User opens mobile app and views alarm list filtered by status ACKNOWLEDGED with age > 2 hours.
+2. Alarm Selection: User selects an unresolved alarm to view complete details and history.
+3. Escalation Action: User clicks ""Escalate"" button, changes priority from MEDIUM to CRITICAL, and adds escalation reason.
+4. Authentication Check: BFF validates user's session token and checks escalation permissions with Azure AD.
+5. Permission Validation: Alarm Service verifies user has role-based permission to escalate alarms.
+6. Priority Change Request: BFF sends alarm priority update (MEDIUM → CRITICAL) and status change (ACKNOWLEDGED → ESCALATED) to Alarm Service.
+7. State Validation: Alarm Service retrieves current alarm state and validates both priority and status transitions are allowed.
+8. Database Update: Alarm Service updates alarm priority, status, adds escalation reason with timestamp and user ID.
+9. Escalation Trigger: Escalation Service identifies on-call manager and creates escalation workflow.
+10. Multi-Channel Notification: Notification Service sends urgent notifications via SMS, email, and push to manager and original team.
+11. Audit Trail: System logs escalation action with user details, timestamp, and reason to Audit Log.
+12. Dashboard Refresh: User sees updated alarm with CRITICAL badge, ESCALATED status, and escalation timeline.
+13. Error Cases: Invalid priority transitions, insufficient permissions, or manager unavailability return specific error messages; timeout errors if Escalation Service is unreachable.
+","```sequenceDiagram
+sequenceDiagram
+    participant U as User
+    participant MA as Mobile App
+    participant BFF as Backend for Frontend
+    participant AS as Alarm Service
+    participant ES as Escalation Service
+    participant NS as Notification Service
+    participant AD as Azure AD
+    participant DB as Database
+    participant AL as Audit Log
+
+    Note over U,MA: Alarm Review
+    U->>MA: Open alarm list (filter: status=ACKNOWLEDGED, age>2h)
+    activate MA
+    MA->>BFF: GET /alarms?status=ACKNOWLEDGED&age=2h
+    activate BFF
+    BFF->>AS: GET /alarms (filtered)
+    activate AS
+    AS->>DB: Query alarms by filters
+    activate DB
+    DB-->>AS: Return alarm list
+    deactivate DB
+    AS-->>BFF: Alarm list
+    deactivate AS
+    BFF-->>MA: Alarm list
+    deactivate BFF
+    MA-->>U: Display filtered alarms
+    deactivate MA
+
+    Note over U,MA: Alarm Selection
+    U->>MA: Select alarm to view details
+    activate MA
+    MA->>BFF: GET /alarms/{alarmId}
+    activate BFF
+    BFF->>AS: GET /alarms/{alarmId}/details
+    activate AS
+    AS->>DB: Query alarm details and history
+    activate DB
+    DB-->>AS: Alarm details and history
+    deactivate DB
+    AS-->>BFF: Complete alarm details
+    deactivate AS
+    BFF-->>MA: Alarm details with history
+    deactivate BFF
+    MA-->>U: Display alarm details and history
+    deactivate MA
+
+    Note over U,MA: Escalation Action
+    U->>MA: Click ""Escalate"", change priority MEDIUM→CRITICAL, add reason
+    activate MA
+    MA->>BFF: POST /alarms/{alarmId}/escalate (priority=CRITICAL, reason=text)
+    activate BFF
+
+    Note over BFF,AD: Authentication Check
+    BFF->>AD: Validate session token and check escalation permissions
+    activate AD
+    alt Valid Token and Permissions
+        AD-->>BFF: User authenticated with escalation permissions
+        deactivate AD
+        
+        Note over BFF,AS: Permission Validation
+        BFF->>AS: Verify user role-based escalation permission
+        activate AS
+        AS->>AD: Check user role permissions
+        activate AD
+        alt User Has Escalation Permission
+            AD-->>AS: Permission granted
+            deactivate AD
+            
+            Note over AS,DB: Priority Change Request
+            AS->>DB: Get current alarm state
+            activate DB
+            DB-->>AS: Current alarm state (priority=MEDIUM, status=ACKNOWLEDGED)
+            deactivate DB
+            
+            Note over AS: State Validation
+            alt Valid Priority and Status Transition
+                AS->>DB: UPDATE alarm SET priority=CRITICAL, status=ESCALATED, reason=text, escalatedBy=userId, escalatedAt=timestamp
+                activate DB
+                DB-->>AS: Update successful
+                deactivate DB
+                
+                Note over AS,ES: Escalation Trigger
+                AS->>ES: Trigger escalation workflow (alarmId, priority=CRITICAL)
+                activate ES
+                alt Manager Available
+                    ES->>DB: Identify on-call manager
+                    activate DB
+                    DB-->>ES: Manager details
+                    deactivate DB
+                    ES->>ES: Create escalation workflow
+                    
+                    Note over ES,NS: Multi-Channel Notification
+                    ES->>NS: Send urgent notifications (manager, original team)
+                    activate NS
+                    NS->>NS: Send SMS, email, push notifications
+                    NS-->>ES: Notifications sent
+                    deactivate NS
+                    ES-->>AS: Escalation workflow created
+                    deactivate ES
+                    
+                    Note over AS,AL: Audit Trail
+                    AS->>AL: Log escalation action (userId, timestamp, reason, priority change, status change)
+                    activate AL
+                    AL-->>AS: Audit log recorded
+                    deactivate AL
+                    
+                    AS-->>BFF: Escalation successful (updated alarm details)
+                    deactivate AS
+                    BFF-->>MA: Success response with updated alarm
+                    deactivate BFF
+                    
+                    Note over U,MA: Dashboard Refresh
+                    MA-->>U: Display updated alarm (CRITICAL badge, ESCALATED status, timeline)
+                    deactivate MA
+                    
+                else Manager Unavailable
+                    ES-->>AS: Error (Manager unavailable)
+                    deactivate ES
+                    AS-->>BFF: Error (No on-call manager available)
+                    deactivate AS
+                    BFF-->>MA: Error message
+                    deactivate BFF
+                    MA-->>U: Error: No manager available for escalation
+                    deactivate MA
+                end
+                
+            else Invalid Priority or Status Transition
+                AS-->>BFF: Error (Invalid transition)
+                deactivate AS
+                BFF-->>MA: Error message
+                deactivate BFF
+                MA-->>U: Error: Invalid priority or status transition
+                deactivate MA
+            end
+            
+        else Insufficient Permission
+            AD-->>AS: Permission denied
+            deactivate AD
+            AS-->>BFF: Error (Insufficient permissions)
+            deactivate AS
+            BFF-->>MA: Error message
+            deactivate BFF
+            MA-->>U: Error: You do not have permission to escalate alarms
+            deactivate MA
+        end
+        
+    else Invalid Token or No Permission
+        AD-->>BFF: Authentication or authorization failed
+        deactivate AD
+        BFF-->>MA: Error (Unauthorized)
+        deactivate BFF
+        MA-->>U: Error: Session expired or unauthorized
+        deactivate MA
+    end
+```",alarm-management,high,variation_of_alarm-acknowledgment
+Viewing Historical Sensor Data in Dashboard,"Purpose: Viewing Historical Sensor Data in Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Query Service, Time-Series Database, Cache Layer, Azure AD
+Interactions:
+1. Dashboard Login: User logs into web dashboard with Azure AD credentials.
+2. Asset Selection: User navigates to a temperature sensor asset page.
+3. Time Range Selection: User selects last 7 days and hourly average aggregation for chart display.
+4. Data Request: Dashboard sends GET request to BFF for historical datapoints.
+5. Token Validation: BFF validates user's access token with Azure AD.
+6. Permission Check: Query Service verifies user has read access to the asset.
+7. Cache Lookup: Query Service checks cache for recent data matching the request.
+8. Database Query: On cache miss, Query Service queries Time-Series Database with aggregation.
+9. Data Aggregation: Database calculates hourly averages for the 7-day period.
+10. Cache Update: Results are cached with 5-minute TTL for faster subsequent requests.
+11. Chart Rendering: Dashboard receives data and renders interactive line chart.
+12. Export Option: User can download data as CSV for offline analysis.
+13. Error Handling: No data available shows empty state; invalid time range returns validation error.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Viewing Historical Sensor Data in Dashboard
+Main Components: User, Web Dashboard, Backend for Frontend (BFF), Query Service, Time-Series Database, Cache Layer, Azure AD
+Interactions:
+1. Dashboard Login: User logs into web dashboard with Azure AD credentials.
+2. Asset Selection: User navigates to a temperature sensor asset page.
+3. Time Range Selection: User selects last 7 days and hourly average aggregation for chart display.
+4. Data Request: Dashboard sends GET request to BFF for historical datapoints.
+5. Token Validation: BFF validates user's access token with Azure AD.
+6. Permission Check: Query Service verifies user has read access to the asset.
+7. Cache Lookup: Query Service checks cache for recent data matching the request.
+8. Database Query: On cache miss, Query Service queries Time-Series Database with aggregation.
+9. Data Aggregation: Database calculates hourly averages for the 7-day period.
+10. Cache Update: Results are cached with 5-minute TTL for faster subsequent requests.
+11. Chart Rendering: Dashboard receives data and renders interactive line chart.
+12. Export Option: User can download data as CSV for offline analysis.
+13. Error Handling: No data available shows empty state; invalid time range returns validation error.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant WD as Web Dashboard
+participant BFF as Backend for Frontend
+participant AAD as Azure AD
+participant QS as Query Service
+participant CL as Cache Layer
+participant TSDB as Time-Series Database
+
+Note over U,WD: Dashboard Login
+U->>WD: Login with Azure AD credentials
+activate WD
+WD->>AAD: Authentication Request
+activate AAD
+alt Authentication Successful
+    AAD-->>WD: Access Token
+    deactivate AAD
+    WD-->>U: Dashboard Home
+else Authentication Failed
+    AAD-->>WD: Authentication Error
+    deactivate AAD
+    WD-->>U: Login Failed Message
+    deactivate WD
+end
+
+Note over U,WD: Asset Selection & Time Range Configuration
+U->>WD: Navigate to temperature sensor asset page
+activate WD
+WD-->>U: Display asset page
+deactivate WD
+
+U->>WD: Select last 7 days + hourly average aggregation
+activate WD
+
+Note over WD,BFF: Data Request
+WD->>BFF: GET /sensor/historical?assetId=X&range=7d&aggregation=hourly
+activate BFF
+
+Note over BFF,AAD: Token Validation
+BFF->>AAD: Validate Access Token
+activate AAD
+alt Token Valid
+    AAD-->>BFF: Token Valid
+    deactivate AAD
+    
+    Note over BFF,QS: Permission Check & Data Retrieval
+    BFF->>QS: GET /datapoints?assetId=X&range=7d&aggregation=hourly
+    activate QS
+    
+    QS->>QS: Verify user read access to asset
+    alt User Has Permission
+        Note over QS,CL: Cache Lookup
+        QS->>CL: Check cache for key (assetId:X:7d:hourly)
+        activate CL
+        alt Cache Hit
+            CL-->>QS: Cached Data
+            deactivate CL
+            QS-->>BFF: Historical Data (from cache)
+            deactivate QS
+            BFF-->>WD: Response (Data: hourly averages)
+            deactivate BFF
+            WD-->>U: Render interactive line chart
+            deactivate WD
+        else Cache Miss
+            CL-->>QS: Cache Miss
+            deactivate CL
+            
+            Note over QS,TSDB: Database Query & Aggregation
+            QS->>TSDB: Query with aggregation (7 days, hourly avg)
+            activate TSDB
+            alt Data Available
+                TSDB->>TSDB: Calculate hourly averages for 7-day period
+                TSDB-->>QS: Aggregated Data
+                deactivate TSDB
+                
+                Note over QS,CL: Cache Update
+                QS->>CL: Store result (TTL: 5 minutes)
+                activate CL
+                CL-->>QS: Cache Updated
+                deactivate CL
+                
+                QS-->>BFF: Historical Data
+                deactivate QS
+                BFF-->>WD: Response (Data: hourly averages)
+                deactivate BFF
+                WD-->>U: Render interactive line chart
+                deactivate WD
+            else No Data Available
+                TSDB-->>QS: No Data Found
+                deactivate TSDB
+                QS-->>BFF: Empty Result
+                deactivate QS
+                BFF-->>WD: Empty Response
+                deactivate BFF
+                WD-->>U: Display empty state message
+                deactivate WD
+            end
+        end
+    else User Lacks Permission
+        QS-->>BFF: Error (Access Denied)
+        deactivate QS
+        BFF-->>WD: Error (403 Forbidden)
+        deactivate BFF
+        WD-->>U: Access Denied Message
+        deactivate WD
+    end
+else Token Invalid
+    AAD-->>BFF: Token Invalid
+    deactivate AAD
+    BFF-->>WD: Error (401 Unauthorized)
+    deactivate BFF
+    WD-->>U: Session Expired - Please login again
+    deactivate WD
+end
+
+Note over U,WD: Export Option
+U->>WD: Request CSV export
+activate WD
+alt Data Available
+    WD->>WD: Convert chart data to CSV format
+    WD-->>U: Download CSV file
+    deactivate WD
+else No Data to Export
+    WD-->>U: Error (No data available for export)
+    deactivate WD
+end
+
+Note over U,WD: Invalid Time Range Error Handling
+U->>WD: Select invalid time range
+activate WD
+WD->>BFF: GET /sensor/historical?assetId=X&range=invalid
+activate BFF
+BFF->>BFF: Validate request parameters
+BFF-->>WD: Error (400 Bad Request - Invalid time range)
+deactivate BFF
+WD-->>U: Validation Error Message
+deactivate WD
+```",data-analytics,medium,OpenRemote OpenAPI - Asset Datapoint Operations
+Real-time Energy Consumption Analytics with Alarm Threshold Configuration,"Purpose: Real-time Energy Consumption Analytics with Alarm Threshold Configuration
+Main Components: User, Mobile App, API Gateway, Analytics Service, Time-Series Database, Rules Engine, Azure AD, Notification Service
+Interactions:
+1. Mobile Authentication: User authenticates via mobile app using Azure AD with MFA.
+2. Asset Selection: User selects an energy meter asset from building floor plan view.
+3. Time Period Configuration: User chooses last 30 days with 15-minute interval aggregation for consumption analysis.
+4. Data Retrieval: Mobile app sends GET request to API Gateway for historical energy consumption data.
+5. Token Verification: API Gateway validates JWT token against Azure AD.
+6. Access Control: Analytics Service confirms user has read permissions for the selected meter asset.
+7. Cache Check: Analytics Service queries cache layer for matching dataset within 2-minute freshness.
+8. Database Fetch: On cache miss, Analytics Service retrieves raw data from Time-Series Database with grouping.
+9. Aggregation Processing: Database computes 15-minute consumption averages and peak demand values.
+10. Threshold Configuration: User sets alarm threshold at 500 kWh per hour for peak consumption alerts.
+11. Rules Activation: Rules Engine creates monitoring rule linked to the energy meter asset.
+12. Cache Refresh: Aggregated results cached with 2-minute TTL for performance optimization.
+13. Visualization Display: Mobile app renders stacked bar chart with consumption trends and threshold line.
+14. Comparison Feature: User can compare current period with previous 30 days for trend analysis.
+15. Report Generation: User exports data as PDF report with graphs and statistics.
+16. Error Scenarios: Missing sensor data shows interpolated estimates; exceeded rate limit returns 429 error; invalid threshold value triggers validation warning; database timeout falls back to cached partial data.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Real-time Energy Consumption Analytics with Alarm Threshold Configuration
+Main Components: User, Mobile App, API Gateway, Analytics Service, Time-Series Database, Rules Engine, Azure AD, Notification Service
+Interactions:
+1. Mobile Authentication: User authenticates via mobile app using Azure AD with MFA.
+2. Asset Selection: User selects an energy meter asset from building floor plan view.
+3. Time Period Configuration: User chooses last 30 days with 15-minute interval aggregation for consumption analysis.
+4. Data Retrieval: Mobile app sends GET request to API Gateway for historical energy consumption data.
+5. Token Verification: API Gateway validates JWT token against Azure AD.
+6. Access Control: Analytics Service confirms user has read permissions for the selected meter asset.
+7. Cache Check: Analytics Service queries cache layer for matching dataset within 2-minute freshness.
+8. Database Fetch: On cache miss, Analytics Service retrieves raw data from Time-Series Database with grouping.
+9. Aggregation Processing: Database computes 15-minute consumption averages and peak demand values.
+10. Threshold Configuration: User sets alarm threshold at 500 kWh per hour for peak consumption alerts.
+11. Rules Activation: Rules Engine creates monitoring rule linked to the energy meter asset.
+12. Cache Refresh: Aggregated results cached with 2-minute TTL for performance optimization.
+13. Visualization Display: Mobile app renders stacked bar chart with consumption trends and threshold line.
+14. Comparison Feature: User can compare current period with previous 30 days for trend analysis.
+15. Report Generation: User exports data as PDF report with graphs and statistics.
+16. Error Scenarios: Missing sensor data shows interpolated estimates; exceeded rate limit returns 429 error; invalid threshold value triggers validation warning; database timeout falls back to cached partial data.
+","```sequenceDiagram
+sequenceDiagram
+participant U as User
+participant MA as Mobile App
+participant AG as API Gateway
+participant AD as Azure AD
+participant AS as Analytics Service
+participant C as Cache Layer
+participant TSDB as Time-Series Database
+participant RE as Rules Engine
+participant NS as Notification Service
+
+Note over U,MA: Authentication Flow
+U->>MA: Open app and initiate login
+MA->>AD: POST /auth/login (credentials + MFA)
+activate AD
+alt Successful Authentication
+    AD-->>MA: JWT Token
+    deactivate AD
+    MA-->>U: Authentication successful
+else Authentication Failed
+    AD-->>MA: Error (Invalid credentials or MFA failed)
+    deactivate AD
+    MA-->>U: Authentication error
+end
+
+Note over U,MA: Asset Selection and Time Period Configuration
+U->>MA: Select energy meter from floor plan
+U->>MA: Configure time period (Last 30 days, 15-min intervals)
+
+Note over MA,TSDB: Data Retrieval Flow
+MA->>AG: GET /energy/consumption?assetId={id}&period=30d&interval=15m
+activate AG
+AG->>AD: Validate JWT token
+activate AD
+alt Token Valid
+    AD-->>AG: Token validated
+    deactivate AD
+else Token Invalid
+    AD-->>AG: Error (Invalid or expired token)
+    deactivate AD
+    AG-->>MA: 401 Unauthorized
+    deactivate AG
+    MA-->>U: Session expired, please re-authenticate
+end
+
+AG->>AS: GET /consumption (with validated user context)
+activate AS
+AS->>AS: Check user read permissions for asset
+alt Permission Denied
+    AS-->>AG: 403 Forbidden
+    deactivate AS
+    AG-->>MA: Access denied
+    deactivate AG
+    MA-->>U: Error (Insufficient permissions)
+else Permission Granted
+    Note over AS,C: Cache Check Flow
+    AS->>C: Query cache (assetId, period, interval)
+    activate C
+    alt Cache Hit (within 2-min TTL)
+        C-->>AS: Cached aggregated data
+        deactivate C
+    else Cache Miss
+        C-->>AS: Cache miss
+        deactivate C
+        Note over AS,TSDB: Database Fetch and Aggregation
+        AS->>TSDB: GET /timeseries/raw?assetId={id}&startDate={date}&endDate={date}
+        activate TSDB
+        alt Data Available
+            TSDB->>TSDB: Compute 15-min averages and peak demand
+            TSDB-->>AS: Aggregated consumption data
+            deactivate TSDB
+            Note over AS,C: Cache Refresh
+            AS->>C: Store aggregated data (TTL: 2 min)
+            activate C
+            C-->>AS: Data cached
+            deactivate C
+        else Missing Sensor Data
+            TSDB->>TSDB: Apply interpolation for missing values
+            TSDB-->>AS: Interpolated data with estimates flag
+            deactivate TSDB
+            AS->>C: Store interpolated data (TTL: 2 min)
+            activate C
+            C-->>AS: Data cached
+            deactivate C
+        else Database Timeout
+            TSDB-->>AS: Timeout error
+            deactivate TSDB
+            AS->>C: Fallback to cached partial data
+            activate C
+            alt Partial Cache Available
+                C-->>AS: Partial cached data
+                deactivate C
+            else No Cache Available
+                C-->>AS: No data available
+                deactivate C
+                AS-->>AG: 503 Service Unavailable
+                deactivate AS
+                AG-->>MA: Service temporarily unavailable
+                deactivate AG
+                MA-->>U: Error (Service timeout, please retry)
+            end
+        end
+    end
+    
+    alt Rate Limit Exceeded
+        AS-->>AG: 429 Too Many Requests
+        deactivate AS
+        AG-->>MA: Rate limit exceeded
+        deactivate AG
+        MA-->>U: Error (Too many requests, please wait)
+    else Successful Data Retrieval
+        AS-->>AG: Aggregated consumption data
+        deactivate AS
+        AG-->>MA: 200 OK (consumption data)
+        deactivate AG
+        
+        Note over MA,U: Visualization Display
+        MA->>MA: Render stacked bar chart with trends
+        MA-->>U: Display consumption analytics
+
+        Note over U,RE: Threshold Configuration Flow
+        U->>MA: Set alarm threshold (500 kWh/hour)
+        MA->>MA: Validate threshold value
+        alt Invalid Threshold Value
+            MA-->>U: Validation warning (Invalid threshold)
+        else Valid Threshold
+            MA->>AG: POST /alarm/threshold {assetId, threshold: 500, unit: kWh/hour}
+            activate AG
+            AG->>AD: Validate JWT token
+            activate AD
+            AD-->>AG: Token validated
+            deactivate AD
+            AG->>RE: POST /rules/create {assetId, threshold, userId}
+            activate RE
+            RE->>RE: Create monitoring rule linked to asset
+            RE->>NS: Register notification trigger
+            activate NS
+            NS-->>RE: Notification trigger registered
+            deactivate NS
+            RE-->>AG: Rule created successfully
+            deactivate RE
+            AG-->>MA: 201 Created (rule details)
+            deactivate AG
+            MA-->>U: Threshold alarm configured
+        end
+
+        Note over U,MA: Comparison and Analysis Features
+        U->>MA: Request comparison with previous 30 days
+        MA->>AG: GET /energy/consumption/compare?assetId={id}&currentPeriod=30d&comparePeriod=30d
+        activate AG
+        AG->>AS: GET /consumption/compare
+        activate AS
+        AS->>C: Query cache for comparison data
+        activate C
+        alt Cache Available
+            C-->>AS: Cached comparison data
+            deactivate C
+        else Cache Miss
+            C-->>AS: Cache miss
+            deactivate C
+            AS->>TSDB: GET comparison period data
+            activate TSDB
+            TSDB-->>AS: Historical comparison data
+            deactivate TSDB
+            AS->>C: Store comparison data (TTL: 2 min)
+            activate C
+            C-->>AS: Data cached
+            deactivate C
+        end
+        AS-->>AG: Comparison analytics
+        deactivate AS
+        AG-->>MA: 200 OK (comparison data)
+        deactivate AG
+        MA-->>U: Display trend comparison analysis
+
+        Note over U,MA: Report Generation Flow
+        U->>MA: Export data as PDF report
+        MA->>AG: POST /reports/generate {assetId, period, format: PDF}
+        activate AG
+        AG->>AS: POST /reports/export
+        activate AS
+        AS->>AS: Generate PDF with graphs and statistics
+        AS-->>AG: PDF report URL
+        deactivate AS
+        AG-->>MA: 200 OK (download URL)
+        deactivate AG
+        MA->>MA: Download and save PDF
+        MA-->>U: Report exported successfully
+    end
+end
+end
+```",data-analytics,advanced,variation_of_historical-data-visualization
+Creating Temperature Alert Automation Rule,"Purpose: Creating Temperature Alert Automation Rule
+Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database
+Interactions:
+1. Console Access: Facility manager logs into admin console with elevated permissions.
+2. Rule Builder: User navigates to automation rules section and clicks ""Create New Rule"".
+3. Rule Configuration: User configures rule - ""When temperature > 30°C, send email alert"".
+4. Script Writing: User writes Groovy script or uses visual flow builder for the automation logic.
+5. Validation Request: User clicks ""Validate"" to check rule syntax before saving.
+6. Syntax Validation: Validation Service parses the script and checks for syntax errors.
+7. Rule Submission: After successful validation, user clicks ""Deploy"" to activate the rule.
+8. Authentication Check: BFF validates user's admin token with Azure AD.
+9. Compilation: Rule Engine compiles the Groovy script to bytecode.
+10. Runtime Loading: Rule Engine loads the compiled rule into runtime environment.
+11. Event Subscription: Rule subscribes to temperature sensor attribute change events on Event Bus.
+12. Database Persistence: Rule is saved with status DEPLOYED in database.
+13. Confirmation Display: Admin console shows success message with rule ID and status.
+14. Rule Execution: When temperature exceeds 30°C, rule triggers email notification automatically.
+15. Error Cases: Compilation errors show line numbers; runtime errors mark rule as EXECUTION_ERROR.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Creating Temperature Alert Automation Rule
+Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database
+Interactions:
+1. Console Access: Facility manager logs into admin console with elevated permissions.
+2. Rule Builder: User navigates to automation rules section and clicks ""Create New Rule"".
+3. Rule Configuration: User configures rule - ""When temperature > 30°C, send email alert"".
+4. Script Writing: User writes Groovy script or uses visual flow builder for the automation logic.
+5. Validation Request: User clicks ""Validate"" to check rule syntax before saving.
+6. Syntax Validation: Validation Service parses the script and checks for syntax errors.
+7. Rule Submission: After successful validation, user clicks ""Deploy"" to activate the rule.
+8. Authentication Check: BFF validates user's admin token with Azure AD.
+9. Compilation: Rule Engine compiles the Groovy script to bytecode.
+10. Runtime Loading: Rule Engine loads the compiled rule into runtime environment.
+11. Event Subscription: Rule subscribes to temperature sensor attribute change events on Event Bus.
+12. Database Persistence: Rule is saved with status DEPLOYED in database.
+13. Confirmation Display: Admin console shows success message with rule ID and status.
+14. Rule Execution: When temperature exceeds 30°C, rule triggers email notification automatically.
+15. Error Cases: Compilation errors show line numbers; runtime errors mark rule as EXECUTION_ERROR.
+","```sequenceDiagram
+sequenceDiagram
+participant User as Facility Manager
+participant Console as Admin Console
+participant BFF as Backend for Frontend
+participant Azure as Azure AD
+participant Validation as Validation Service
+participant RuleEngine as Rule Engine Service
+participant EventBus as Event Bus
+participant DB as Database
+
+Note over User,Console: Console Access
+User->>Console: Login with elevated permissions
+activate Console
+Console->>Azure: Validate credentials
+activate Azure
+Azure-->>Console: Authentication token
+deactivate Azure
+Console-->>User: Admin console dashboard
+deactivate Console
+
+Note over User,Console: Rule Builder
+User->>Console: Navigate to automation rules
+activate Console
+Console-->>User: Display rules interface
+User->>Console: Click ""Create New Rule""
+Console-->>User: Rule configuration form
+deactivate Console
+
+Note over User,Console: Rule Configuration
+User->>Console: Configure rule (Temperature > 30°C, send email)
+activate Console
+User->>Console: Write Groovy script / use visual flow builder
+Console-->>User: Script editor interface
+deactivate Console
+
+Note over User,Validation: Validation Request
+User->>Console: Click ""Validate""
+activate Console
+Console->>BFF: POST /rules/validate (script)
+activate BFF
+BFF->>Validation: Validate script syntax
+activate Validation
+alt Syntax Valid
+    Validation-->>BFF: Validation success
+    BFF-->>Console: Validation passed
+    Console-->>User: Success - Script is valid
+else Syntax Error
+    Validation-->>BFF: Syntax errors (line numbers)
+    BFF-->>Console: Validation failed (error details)
+    Console-->>User: Error - Display syntax errors with line numbers
+end
+deactivate Validation
+deactivate BFF
+deactivate Console
+
+Note over User,RuleEngine: Rule Submission
+User->>Console: Click ""Deploy""
+activate Console
+Console->>BFF: POST /rules/deploy (rule definition)
+activate BFF
+
+Note over BFF,Azure: Authentication Check
+BFF->>Azure: Validate admin token
+activate Azure
+alt Valid Admin Token
+    Azure-->>BFF: Token valid (admin permissions)
+    deactivate Azure
+    
+    Note over BFF,RuleEngine: Compilation
+    BFF->>RuleEngine: Compile Groovy script
+    activate RuleEngine
+    alt Compilation Success
+        RuleEngine-->>BFF: Compiled bytecode
+        
+        Note over RuleEngine: Runtime Loading
+        RuleEngine->>RuleEngine: Load rule into runtime environment
+        
+        Note over RuleEngine,EventBus: Event Subscription
+        RuleEngine->>EventBus: Subscribe to temperature sensor events
+        activate EventBus
+        EventBus-->>RuleEngine: Subscription confirmed
+        deactivate EventBus
+        
+        Note over RuleEngine,DB: Database Persistence
+        RuleEngine->>DB: Save rule (status: DEPLOYED)
+        activate DB
+        DB-->>RuleEngine: Rule saved (rule_id)
+        deactivate DB
+        
+        RuleEngine-->>BFF: Deployment success (rule_id)
+        deactivate RuleEngine
+        BFF-->>Console: Success response (rule_id, status: DEPLOYED)
+        
+        Note over Console: Confirmation Display
+        Console-->>User: Success message with rule ID and status
+        
+    else Compilation Error
+        RuleEngine-->>BFF: Compilation failed (error details, line numbers)
+        deactivate RuleEngine
+        BFF-->>Console: Deployment failed (compilation errors)
+        Console-->>User: Error - Display compilation errors with line numbers
+    end
+    
+else Invalid Token
+    Azure-->>BFF: Token invalid / insufficient permissions
+    deactivate Azure
+    BFF-->>Console: Authentication failed
+    Console-->>User: Error - Unauthorized access
+end
+
+deactivate BFF
+deactivate Console
+
+Note over EventBus,RuleEngine: Rule Execution
+EventBus->>RuleEngine: Temperature change event (value > 30°C)
+activate RuleEngine
+alt Rule Executes Successfully
+    RuleEngine->>RuleEngine: Trigger email notification
+    RuleEngine->>DB: Log execution (status: SUCCESS)
+    activate DB
+    DB-->>RuleEngine: Execution logged
+    deactivate DB
+else Runtime Error
+    RuleEngine->>RuleEngine: Execution failure
+    RuleEngine->>DB: Update rule status (EXECUTION_ERROR)
+    activate DB
+    DB-->>RuleEngine: Status updated
+    deactivate DB
+end
+deactivate RuleEngine
+```",automation,high,OpenRemote OpenAPI - Rule Operations
+Creating Motion Detection Security Rule with Camera Integration,"Purpose: Creating Motion Detection Security Rule with Camera Integration
+Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database, Camera Service, Notification Gateway
+Interactions:
+1. Console Access: Security administrator logs into admin console with security credentials.
+2. Rule Builder: User navigates to security rules section and selects ""Create Motion Rule"".
+3. Rule Configuration: User configures rule - ""When motion detected in Zone A after 10 PM, activate camera recording and send push notification"".
+4. Script Writing: User writes JavaScript or uses drag-and-drop flow designer for the automation logic.
+5. Device Selection: User selects specific motion sensors and cameras to bind to the rule.
+6. Validation Request: User clicks ""Test Rule"" to verify rule logic and device connectivity.
+7. Syntax Validation: Validation Service checks script syntax and validates device availability.
+8. Device Connection Test: Validation Service pings selected devices to confirm online status.
+9. Rule Submission: After successful validation, user clicks ""Activate"" to enable the rule.
+10. Authentication Check: BFF validates user's security token and permissions with Azure AD.
+11. Compilation: Rule Engine compiles the JavaScript to executable format.
+12. Runtime Loading: Rule Engine loads the compiled rule with HIGH priority flag.
+13. Event Subscription: Rule subscribes to motion sensor events filtered by zone and time constraints on Event Bus.
+14. Camera Binding: Rule Engine registers camera activation commands with Camera Service.
+15. Database Persistence: Rule is saved with status ACTIVE and metadata including zone, schedule, and device IDs.
+16. Confirmation Display: Admin console shows success notification with rule ID, linked devices, and next scheduled execution window.
+17. Rule Execution: When motion is detected in Zone A after 10 PM, rule triggers camera recording for 60 seconds and sends push notification to security team.
+18. Error Cases: Device offline errors show last known status; script timeout errors after 5 seconds mark rule as TIMEOUT_ERROR; compilation errors highlight problematic expressions; camera service failures log to error queue and send fallback SMS alert.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Creating Motion Detection Security Rule with Camera Integration
+Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database, Camera Service, Notification Gateway
+Interactions:
+1. Console Access: Security administrator logs into admin console with security credentials.
+2. Rule Builder: User navigates to security rules section and selects ""Create Motion Rule"".
+3. Rule Configuration: User configures rule - ""When motion detected in Zone A after 10 PM, activate camera recording and send push notification"".
+4. Script Writing: User writes JavaScript or uses drag-and-drop flow designer for the automation logic.
+5. Device Selection: User selects specific motion sensors and cameras to bind to the rule.
+6. Validation Request: User clicks ""Test Rule"" to verify rule logic and device connectivity.
+7. Syntax Validation: Validation Service checks script syntax and validates device availability.
+8. Device Connection Test: Validation Service pings selected devices to confirm online status.
+9. Rule Submission: After successful validation, user clicks ""Activate"" to enable the rule.
+10. Authentication Check: BFF validates user's security token and permissions with Azure AD.
+11. Compilation: Rule Engine compiles the JavaScript to executable format.
+12. Runtime Loading: Rule Engine loads the compiled rule with HIGH priority flag.
+13. Event Subscription: Rule subscribes to motion sensor events filtered by zone and time constraints on Event Bus.
+14. Camera Binding: Rule Engine registers camera activation commands with Camera Service.
+15. Database Persistence: Rule is saved with status ACTIVE and metadata including zone, schedule, and device IDs.
+16. Confirmation Display: Admin console shows success notification with rule ID, linked devices, and next scheduled execution window.
+17. Rule Execution: When motion is detected in Zone A after 10 PM, rule triggers camera recording for 60 seconds and sends push notification to security team.
+18. Error Cases: Device offline errors show last known status; script timeout errors after 5 seconds mark rule as TIMEOUT_ERROR; compilation errors highlight problematic expressions; camera service failures log to error queue and send fallback SMS alert.
+","```sequenceDiagram
+sequenceDiagram
+participant User as Security Administrator
+participant Console as Admin Console
+participant BFF as Backend for Frontend
+participant AAD as Azure AD
+participant ValidationSvc as Validation Service
+participant RuleEngine as Rule Engine Service
+participant CameraSvc as Camera Service
+participant EventBus as Event Bus
+participant NotifGateway as Notification Gateway
+participant DB as Database
+
+Note over User,Console: Console Access & Authentication
+User->>Console: Login with security credentials
+activate Console
+Console->>BFF: POST /auth/login
+activate BFF
+BFF->>AAD: Validate credentials
+activate AAD
+alt Valid Credentials
+    AAD-->>BFF: Token & permissions
+    BFF-->>Console: Authentication success
+    Console-->>User: Dashboard access granted
+else Invalid Credentials
+    AAD-->>BFF: Authentication failed
+    BFF-->>Console: Error (Invalid credentials)
+    Console-->>User: Login failed notification
+end
+deactivate AAD
+deactivate BFF
+deactivate Console
+
+Note over User,Console: Rule Creation Workflow
+User->>Console: Navigate to security rules
+activate Console
+User->>Console: Click ""Create Motion Rule""
+Console-->>User: Display rule builder interface
+deactivate Console
+
+Note over User,Console: Rule Configuration
+User->>Console: Configure rule parameters (Zone A, time > 10 PM, actions)
+activate Console
+User->>Console: Write JavaScript / use drag-and-drop designer
+User->>Console: Select motion sensors and cameras
+Console-->>User: Rule configuration preview
+deactivate Console
+
+Note over User,ValidationSvc: Rule Validation
+User->>Console: Click ""Test Rule""
+activate Console
+Console->>BFF: POST /rules/validate
+activate BFF
+BFF->>ValidationSvc: Validate rule syntax and devices
+activate ValidationSvc
+
+ValidationSvc->>ValidationSvc: Check script syntax
+alt Syntax Valid
+    ValidationSvc->>CameraSvc: GET /devices/status (selected devices)
+    activate CameraSvc
+    alt All Devices Online
+        CameraSvc-->>ValidationSvc: Device status (online)
+        ValidationSvc-->>BFF: Validation success (syntax OK, devices online)
+        BFF-->>Console: Test passed
+        Console-->>User: Validation success notification
+    else Device Offline
+        CameraSvc-->>ValidationSvc: Device status (offline, last seen timestamp)
+        ValidationSvc-->>BFF: Validation warning (device offline)
+        BFF-->>Console: Warning (Device offline, last known status)
+        Console-->>User: Device offline error with last status
+    end
+    deactivate CameraSvc
+else Syntax Error
+    ValidationSvc-->>BFF: Validation failed (syntax errors)
+    BFF-->>Console: Error (syntax issues)
+    Console-->>User: Compilation error with highlighted expressions
+end
+deactivate ValidationSvc
+deactivate BFF
+deactivate Console
+
+Note over User,DB: Rule Activation
+User->>Console: Click ""Activate""
+activate Console
+Console->>BFF: POST /rules/activate
+activate BFF
+
+BFF->>AAD: Validate security token and permissions
+activate AAD
+alt Valid Token & Permissions
+    AAD-->>BFF: Authorization granted
+    deactivate AAD
+    
+    BFF->>RuleEngine: Compile and load rule
+    activate RuleEngine
+    
+    RuleEngine->>RuleEngine: Compile JavaScript to executable
+    alt Compilation Success
+        RuleEngine->>RuleEngine: Load compiled rule (priority: HIGH)
+        
+        RuleEngine->>EventBus: Subscribe to motion events (Zone A, time filter)
+        activate EventBus
+        EventBus-->>RuleEngine: Subscription confirmed
+        deactivate EventBus
+        
+        RuleEngine->>CameraSvc: Register camera activation commands
+        activate CameraSvc
+        CameraSvc-->>RuleEngine: Camera binding confirmed
+        deactivate CameraSvc
+        
+        RuleEngine->>DB: Save rule (status: ACTIVE, metadata)
+        activate DB
+        DB-->>RuleEngine: Rule persisted (rule ID)
+        deactivate DB
+        
+        RuleEngine-->>BFF: Rule activated successfully
+        BFF-->>Console: Success (rule ID, linked devices, schedule)
+        Console-->>User: Success notification with rule details
+    else Compilation Error
+        RuleEngine-->>BFF: Compilation failed (error details)
+        BFF-->>Console: Error (compilation issues)
+        Console-->>User: Compilation error with problematic expressions
+    end
+    deactivate RuleEngine
+else Invalid Token/Permissions
+    AAD-->>BFF: Authorization denied
+    deactivate AAD
+    BFF-->>Console: Error (Unauthorized)
+    Console-->>User: Permission denied error
+end
+deactivate BFF
+deactivate Console
+
+Note over EventBus,NotifGateway: Rule Execution at Runtime
+EventBus->>RuleEngine: Motion detected event (Zone A, timestamp > 10 PM)
+activate RuleEngine
+
+RuleEngine->>RuleEngine: Evaluate rule conditions
+alt Conditions Met
+    RuleEngine->>CameraSvc: POST /cameras/record (duration: 60s)
+    activate CameraSvc
+    
+    alt Camera Service Success
+        CameraSvc-->>RuleEngine: Recording started
+        deactivate CameraSvc
+        
+        RuleEngine->>NotifGateway: POST /notifications/push (security team)
+        activate NotifGateway
+        NotifGateway-->>RuleEngine: Notification sent
+        deactivate NotifGateway
+        
+        RuleEngine->>DB: Log execution (status: SUCCESS)
+        activate DB
+        DB-->>RuleEngine: Logged
+        deactivate DB
+    else Camera Service Failure
+        CameraSvc-->>RuleEngine: Error (camera unavailable)
+        deactivate CameraSvc
+        
+        RuleEngine->>DB: Log error to error queue
+        activate DB
+        DB-->>RuleEngine: Error logged
+        deactivate DB
+        
+        RuleEngine->>NotifGateway: POST /notifications/sms (fallback alert)
+        activate NotifGateway
+        NotifGateway-->>RuleEngine: Fallback SMS sent
+        deactivate NotifGateway
+    end
+else Script Timeout (> 5 seconds)
+    RuleEngine->>DB: Update rule status (TIMEOUT_ERROR)
+    activate DB
+    DB-->>RuleEngine: Status updated
+    deactivate DB
+end
+deactivate RuleEngine
+```",automation,advanced,variation_of_automation-rule-creation
+Auto-Provisioning IoT Device via MQTT with mTLS,"Purpose: Auto-Provisioning IoT Device via MQTT with mTLS
+Main Components: IoT Device, MQTT Broker, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Azure AD, Database
+Interactions:
+1. Device Initialization: New IoT device (temperature sensor) powers on with pre-installed X.509 certificate.
+2. Connection Attempt: Device attempts MQTT connection to OpenRemote broker with client certificate.
+3. TLS Handshake: MQTT Broker performs mutual TLS handshake and verifies certificate against CRL.
+4. Certificate Extraction: Authentication Service extracts device ID from certificate CN and realm from OU.
+5. Account Lookup: Authentication Service queries Azure AD to check if service account exists.
+6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account.
+7. Asset Creation: Provisioning Service creates corresponding asset in database with device metadata.
+8. Topic Subscription: Device publishes to provisioning/{deviceID}/request topic.
+9. Configuration Response: Provisioning Service responds on provisioning/{deviceID}/response with asset configuration.
+10. Device Reconnection: Device disconnects and reconnects with provisioned credentials.
+11. Authenticated Session: MQTT Broker accepts authenticated connection and device begins sending telemetry.
+12. Dashboard Visibility: Administrator sees new device appear in asset list automatically.
+13. Error Cases: Invalid certificate shows connection refused; CRL check failure disconnects device.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Auto-Provisioning IoT Device via MQTT with mTLS
+Main Components: IoT Device, MQTT Broker, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Azure AD, Database
+Interactions:
+1. Device Initialization: New IoT device (temperature sensor) powers on with pre-installed X.509 certificate.
+2. Connection Attempt: Device attempts MQTT connection to OpenRemote broker with client certificate.
+3. TLS Handshake: MQTT Broker performs mutual TLS handshake and verifies certificate against CRL.
+4. Certificate Extraction: Authentication Service extracts device ID from certificate CN and realm from OU.
+5. Account Lookup: Authentication Service queries Azure AD to check if service account exists.
+6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account.
+7. Asset Creation: Provisioning Service creates corresponding asset in database with device metadata.
+8. Topic Subscription: Device publishes to provisioning/{deviceID}/request topic.
+9. Configuration Response: Provisioning Service responds on provisioning/{deviceID}/response with asset configuration.
+10. Device Reconnection: Device disconnects and reconnects with provisioned credentials.
+11. Authenticated Session: MQTT Broker accepts authenticated connection and device begins sending telemetry.
+12. Dashboard Visibility: Administrator sees new device appear in asset list automatically.
+13. Error Cases: Invalid certificate shows connection refused; CRL check failure disconnects device.
+","```sequenceDiagram
+sequenceDiagram
+    participant IoT as IoT Device
+    participant MQTT as MQTT Broker
+    participant Auth as Authentication Service
+    participant Azure as Azure AD
+    participant Prov as Provisioning Service
+    participant DB as Database
+    participant BFF as Backend for Frontend
+    participant Admin as Administrator
+
+    Note over IoT: Device powers on with pre-installed X.509 certificate
+    
+    IoT->>MQTT: MQTT CONNECT (with client certificate)
+    activate MQTT
+    
+    Note over MQTT: Performing mutual TLS handshake
+    MQTT->>MQTT: Verify certificate against CRL
+    
+    alt Certificate Invalid
+        MQTT-->>IoT: Connection Refused (Invalid Certificate)
+        deactivate MQTT
+    else CRL Check Failure
+        MQTT-->>IoT: Connection Refused (Certificate Revoked)
+        deactivate MQTT
+    else Certificate Valid
+        MQTT->>Auth: Request Certificate Validation
+        activate Auth
+        
+        Auth->>Auth: Extract Device ID from CN
+        Auth->>Auth: Extract Realm from OU
+        
+        Auth->>Azure: GET /serviceAccounts?deviceId={deviceID}
+        activate Azure
+        
+        alt Service Account Exists
+            Azure-->>Auth: Account Found (Account Details)
+            deactivate Azure
+            Auth-->>MQTT: Authentication Success
+            deactivate Auth
+            MQTT-->>IoT: CONNACK (Connection Accepted)
+            deactivate MQTT
+            
+            Note over IoT: Device begins sending telemetry
+            IoT->>MQTT: PUBLISH telemetry/{deviceID} (Temperature Data)
+            activate MQTT
+            MQTT-->>IoT: PUBACK
+            deactivate MQTT
+            
+        else Service Account Not Found
+            Azure-->>Auth: Account Not Found
+            deactivate Azure
+            
+            Note over Auth: Triggering auto-provisioning
+            Auth->>Prov: POST /provision (Device ID, Realm, Certificate Details)
+            activate Prov
+            
+            Prov->>Azure: POST /serviceAccounts (Create Service Account)
+            activate Azure
+            
+            alt Account Creation Success
+                Azure-->>Prov: Account Created (Credentials)
+                deactivate Azure
+                
+                Prov->>DB: POST /assets (Device Metadata)
+                activate DB
+                
+                alt Asset Creation Success
+                    DB-->>Prov: Asset Created (Asset ID)
+                    deactivate DB
+                    
+                    Prov-->>Auth: Provisioning Success (Account Details)
+                    deactivate Prov
+                    Auth-->>MQTT: Authentication Success
+                    deactivate Auth
+                    MQTT-->>IoT: CONNACK (Connection Accepted)
+                    deactivate MQTT
+                    
+                    Note over IoT: Device subscribes to provisioning topic
+                    IoT->>MQTT: PUBLISH provisioning/{deviceID}/request
+                    activate MQTT
+                    MQTT->>Prov: Forward Provisioning Request
+                    activate Prov
+                    
+                    Prov->>DB: GET /assets/{deviceID}/configuration
+                    activate DB
+                    DB-->>Prov: Asset Configuration
+                    deactivate DB
+                    
+                    Prov->>MQTT: PUBLISH provisioning/{deviceID}/response (Configuration)
+                    deactivate Prov
+                    MQTT-->>IoT: Configuration Response
+                    deactivate MQTT
+                    
+                    Note over IoT: Device reconnects with provisioned credentials
+                    IoT->>MQTT: DISCONNECT
+                    activate MQTT
+                    MQTT-->>IoT: Disconnect Acknowledged
+                    deactivate MQTT
+                    
+                    IoT->>MQTT: MQTT CONNECT (with provisioned credentials)
+                    activate MQTT
+                    MQTT->>Auth: Validate Provisioned Credentials
+                    activate Auth
+                    Auth-->>MQTT: Authentication Success
+                    deactivate Auth
+                    MQTT-->>IoT: CONNACK (Authenticated Session)
+                    deactivate MQTT
+                    
+                    Note over IoT: Device begins sending telemetry
+                    IoT->>MQTT: PUBLISH telemetry/{deviceID} (Temperature Data)
+                    activate MQTT
+                    MQTT-->>IoT: PUBACK
+                    deactivate MQTT
+                    
+                    Note over Admin: Dashboard visibility
+                    Admin->>BFF: GET /assets
+                    activate BFF
+                    BFF->>DB: GET /assets
+                    activate DB
+                    DB-->>BFF: Asset List (Including New Device)
+                    deactivate DB
+                    BFF-->>Admin: Asset List with New Device
+                    deactivate BFF
+                    
+                else Asset Creation Failed
+                    DB-->>Prov: Error (Asset Creation Failed)
+                    deactivate DB
+                    Prov-->>Auth: Provisioning Failed
+                    deactivate Prov
+                    Auth-->>MQTT: Authentication Failed
+                    deactivate Auth
+                    MQTT-->>IoT: Connection Refused (Provisioning Error)
+                    deactivate MQTT
+                end
+                
+            else Account Creation Failed
+                Azure-->>Prov: Error (Account Creation Failed)
+                deactivate Azure
+                Prov-->>Auth: Provisioning Failed
+                deactivate Prov
+                Auth-->>MQTT: Authentication Failed
+                deactivate Auth
+                MQTT-->>IoT: Connection Refused (Account Creation Error)
+                deactivate MQTT
+            end
+        end
+    end
+```",authentication-iot,high,https://github.com/openremote/openremote/issues/1627
+Auto-Provisioning Smart Gateway via CoAP with DTLS and Certificate Rotation,"Purpose: Auto-Provisioning Smart Gateway via CoAP with DTLS and Certificate Rotation
+Main Components: Smart Gateway Device, CoAP Server, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Keycloak, Database, Certificate Authority
+Interactions:
+1. Device Initialization: New smart gateway device (multi-sensor hub) powers on with factory-installed X.509 certificate and private key.
+2. Connection Attempt: Device attempts CoAP connection to OpenRemote server using DTLS with client certificate.
+3. DTLS Handshake: CoAP Server performs DTLS handshake and validates certificate chain against root CA.
+4. Certificate Validation: Authentication Service extracts device ID from certificate Subject Alternative Name (SAN) and validates certificate expiration.
+5. Account Lookup: Authentication Service queries Keycloak to check if device service account exists for the realm.
+6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account with device role in Keycloak.
+7. Asset Hierarchy Creation: Provisioning Service creates gateway asset and placeholder child assets in database with device capabilities metadata.
+8. Resource Discovery: Device sends CoAP discovery request to .well-known/core endpoint.
+9. Configuration Response: Provisioning Service responds with asset configuration, telemetry endpoints, and certificate rotation schedule.
+10. Certificate Rotation Request: Device requests new certificate from Certificate Authority via provisioning/cert-renewal endpoint.
+11. Device Reconnection: Device disconnects and reconnects with new certificate and provisioned credentials.
+12. Authenticated Session: CoAP Server accepts authenticated connection and device begins sending telemetry via CoAP observe pattern.
+13. Dashboard Visibility: Administrator sees new gateway and child sensors appear in asset hierarchy automatically.
+14. Error Cases: Expired certificate shows DTLS handshake failure; certificate chain validation failure returns 4.01 Unauthorized; missing SAN extension triggers provisioning rejection; certificate rotation during max device limit returns 5.03 Service Unavailable.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Auto-Provisioning Smart Gateway via CoAP with DTLS and Certificate Rotation
+Main Components: Smart Gateway Device, CoAP Server, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Keycloak, Database, Certificate Authority
+Interactions:
+1. Device Initialization: New smart gateway device (multi-sensor hub) powers on with factory-installed X.509 certificate and private key.
+2. Connection Attempt: Device attempts CoAP connection to OpenRemote server using DTLS with client certificate.
+3. DTLS Handshake: CoAP Server performs DTLS handshake and validates certificate chain against root CA.
+4. Certificate Validation: Authentication Service extracts device ID from certificate Subject Alternative Name (SAN) and validates certificate expiration.
+5. Account Lookup: Authentication Service queries Keycloak to check if device service account exists for the realm.
+6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account with device role in Keycloak.
+7. Asset Hierarchy Creation: Provisioning Service creates gateway asset and placeholder child assets in database with device capabilities metadata.
+8. Resource Discovery: Device sends CoAP discovery request to .well-known/core endpoint.
+9. Configuration Response: Provisioning Service responds with asset configuration, telemetry endpoints, and certificate rotation schedule.
+10. Certificate Rotation Request: Device requests new certificate from Certificate Authority via provisioning/cert-renewal endpoint.
+11. Device Reconnection: Device disconnects and reconnects with new certificate and provisioned credentials.
+12. Authenticated Session: CoAP Server accepts authenticated connection and device begins sending telemetry via CoAP observe pattern.
+13. Dashboard Visibility: Administrator sees new gateway and child sensors appear in asset hierarchy automatically.
+14. Error Cases: Expired certificate shows DTLS handshake failure; certificate chain validation failure returns 4.01 Unauthorized; missing SAN extension triggers provisioning rejection; certificate rotation during max device limit returns 5.03 Service Unavailable.
+","```sequenceDiagram
+sequenceDiagram
+participant GW as Smart Gateway Device
+participant CoAP as CoAP Server
+participant BFF as Backend for Frontend
+participant Auth as Authentication Service
+participant KC as Keycloak
+participant Prov as Provisioning Service
+participant DB as Database
+participant CA as Certificate Authority
+
+Note over GW: Device Initialization
+GW->>GW: Power on with factory X.509 certificate
+
+Note over GW,CoAP: Connection Attempt & DTLS Handshake
+GW->>CoAP: CoAP connection attempt (DTLS with client certificate)
+activate CoAP
+CoAP->>CoAP: Perform DTLS handshake
+CoAP->>Auth: Validate certificate chain against root CA
+activate Auth
+
+Note over Auth,KC: Certificate Validation
+Auth->>Auth: Extract device ID from certificate SAN
+Auth->>Auth: Validate certificate expiration
+
+alt Certificate Expired
+    Auth-->>CoAP: Certificate validation failed (Expired)
+    deactivate Auth
+    CoAP-->>GW: DTLS handshake failure
+    deactivate CoAP
+else Certificate Chain Validation Failure
+    Auth-->>CoAP: Certificate validation failed (Invalid chain)
+    deactivate Auth
+    CoAP-->>GW: 4.01 Unauthorized
+    deactivate CoAP
+else Missing SAN Extension
+    Auth-->>CoAP: Certificate validation failed (Missing SAN)
+    deactivate Auth
+    CoAP-->>GW: Provisioning rejection
+    deactivate CoAP
+else Valid Certificate
+    Auth-->>CoAP: Certificate valid
+    
+    Note over Auth,KC: Account Lookup
+    Auth->>KC: Query service account for device ID
+    activate KC
+    KC-->>Auth: Account lookup result
+    deactivate KC
+    
+    alt Account Not Found
+        Auth->>Prov: Trigger auto-provisioning
+        activate Prov
+        
+        Note over Prov,KC: Auto-Provision
+        Prov->>KC: Create service account with device role
+        activate KC
+        
+        alt Max Device Limit Reached
+            KC-->>Prov: Service unavailable (Max limit)
+            deactivate KC
+            Prov-->>Auth: Provisioning failed
+            deactivate Prov
+            Auth-->>CoAP: Provisioning error
+            deactivate Auth
+            CoAP-->>GW: 5.03 Service Unavailable
+            deactivate CoAP
+        else Account Created Successfully
+            KC-->>Prov: Service account created
+            deactivate KC
+            
+            Note over Prov,DB: Asset Hierarchy Creation
+            Prov->>DB: Create gateway asset
+            activate DB
+            DB-->>Prov: Gateway asset created
+            Prov->>DB: Create placeholder child assets with capabilities metadata
+            DB-->>Prov: Child assets created
+            deactivate DB
+            Prov-->>Auth: Provisioning complete
+            deactivate Prov
+            Auth-->>CoAP: Device authenticated
+            deactivate Auth
+            CoAP-->>GW: DTLS connection established
+            
+            Note over GW,Prov: Resource Discovery
+            GW->>CoAP: CoAP discovery request (GET /.well-known/core)
+            CoAP->>Prov: Forward discovery request
+            activate Prov
+            Prov->>DB: Retrieve asset configuration
+            activate DB
+            DB-->>Prov: Asset configuration data
+            deactivate DB
+            Prov-->>CoAP: Configuration response (endpoints, schedule)
+            deactivate Prov
+            CoAP-->>GW: Asset configuration, telemetry endpoints, cert rotation schedule
+            
+            Note over GW,CA: Certificate Rotation Request
+            GW->>CoAP: Request certificate renewal (POST /provisioning/cert-renewal)
+            CoAP->>CA: Forward certificate renewal request
+            activate CA
+            CA->>CA: Generate new certificate
+            CA-->>CoAP: New certificate
+            deactivate CA
+            CoAP-->>GW: New certificate
+            deactivate CoAP
+            
+            Note over GW,CoAP: Device Reconnection
+            GW->>GW: Disconnect and prepare reconnection
+            GW->>CoAP: Reconnect with new certificate and credentials
+            activate CoAP
+            CoAP->>Auth: Validate new certificate
+            activate Auth
+            Auth-->>CoAP: Certificate valid
+            deactivate Auth
+            CoAP-->>GW: Authenticated session established
+            
+            Note over GW,CoAP: Authenticated Session
+            GW->>CoAP: Begin sending telemetry (CoAP observe pattern)
+            CoAP->>BFF: Forward telemetry data
+            activate BFF
+            BFF->>DB: Store telemetry
+            activate DB
+            DB-->>BFF: Data stored
+            deactivate DB
+            BFF-->>CoAP: Acknowledgment
+            deactivate BFF
+            CoAP-->>GW: Telemetry acknowledgment
+            deactivate CoAP
+            
+            Note over BFF: Dashboard Visibility
+            BFF->>BFF: Administrator sees gateway and child sensors in asset hierarchy
+        end
+    else Account Exists
+        Auth-->>CoAP: Device authenticated
+        deactivate Auth
+        CoAP-->>GW: DTLS connection established
+        deactivate CoAP
+        
+        Note over GW,CoAP: Authenticated Session
+        GW->>CoAP: Begin sending telemetry (CoAP observe pattern)
+        activate CoAP
+        CoAP->>BFF: Forward telemetry data
+        activate BFF
+        BFF->>DB: Store telemetry
+        activate DB
+        DB-->>BFF: Data stored
+        deactivate DB
+        BFF-->>CoAP: Acknowledgment
+        deactivate BFF
+        CoAP-->>GW: Telemetry acknowledgment
+        deactivate CoAP
+    end
+end
+```",authentication-iot,advanced,variation_of_mqtt-device-provisioning
+Connecting Remote Site via Gateway Tunnel,"Purpose: Connecting Remote Site via Gateway Tunnel
+Main Components: Site Administrator, Admin Console, Backend for Frontend (BFF), Gateway Service, Remote Gateway, Azure AD, Database
+Interactions:
+1. Site Setup: Site administrator logs into admin console to connect a remote facility.
+2. Gateway Creation: User clicks ""Add Gateway"" and enters remote site details (name, realm, connection URL).
+3. Credentials Generation: Admin console generates gateway credentials and displays connection token.
+4. Token Distribution: Administrator securely shares connection token with remote site technician.
+5. Remote Installation: Technician installs gateway software on remote site server and inputs token.
+6. Connection Initiation: Remote gateway establishes secure tunnel to central OpenRemote instance.
+7. Authentication: Gateway Service validates connection token with Azure AD.
+8. Tunnel Establishment: Gateway Service creates persistent tunnel for asset synchronization.
+9. Asset Discovery: Remote gateway discovers local assets and sends metadata to central system.
+10. Database Sync: Gateway Service creates remote asset records in central database with realm association.
+11. Cross-Realm Access: Central administrators can now view and manage remote assets through main dashboard.
+12. Status Monitoring: Admin console shows gateway connection status (CONNECTED, DISCONNECTED, ERROR).
+13. Data Flow: Sensor data from remote site flows through tunnel to central time-series database.
+14. Error Handling: Connection failures trigger reconnection attempts; invalid token returns authentication error.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Connecting Remote Site via Gateway Tunnel
+Main Components: Site Administrator, Admin Console, Backend for Frontend (BFF), Gateway Service, Remote Gateway, Azure AD, Database
+Interactions:
+1. Site Setup: Site administrator logs into admin console to connect a remote facility.
+2. Gateway Creation: User clicks ""Add Gateway"" and enters remote site details (name, realm, connection URL).
+3. Credentials Generation: Admin console generates gateway credentials and displays connection token.
+4. Token Distribution: Administrator securely shares connection token with remote site technician.
+5. Remote Installation: Technician installs gateway software on remote site server and inputs token.
+6. Connection Initiation: Remote gateway establishes secure tunnel to central OpenRemote instance.
+7. Authentication: Gateway Service validates connection token with Azure AD.
+8. Tunnel Establishment: Gateway Service creates persistent tunnel for asset synchronization.
+9. Asset Discovery: Remote gateway discovers local assets and sends metadata to central system.
+10. Database Sync: Gateway Service creates remote asset records in central database with realm association.
+11. Cross-Realm Access: Central administrators can now view and manage remote assets through main dashboard.
+12. Status Monitoring: Admin console shows gateway connection status (CONNECTED, DISCONNECTED, ERROR).
+13. Data Flow: Sensor data from remote site flows through tunnel to central time-series database.
+14. Error Handling: Connection failures trigger reconnection attempts; invalid token returns authentication error.
+","```sequenceDiagram
+sequenceDiagram
+participant SA as Site Administrator
+participant AC as Admin Console
+participant BFF as Backend for Frontend
+participant GS as Gateway Service
+participant RG as Remote Gateway
+participant AD as Azure AD
+participant DB as Database
+
+Note over SA,AC: Site Setup Phase
+SA->>AC: Login to Admin Console
+activate AC
+AC->>BFF: POST /auth/login
+activate BFF
+BFF->>AD: Validate Credentials
+activate AD
+AD-->>BFF: Authentication Token
+deactivate AD
+BFF-->>AC: Login Success
+deactivate BFF
+AC-->>SA: Display Dashboard
+deactivate AC
+
+Note over SA,AC: Gateway Creation
+SA->>AC: Click ""Add Gateway""
+activate AC
+AC-->>SA: Display Gateway Form
+deactivate AC
+SA->>AC: Submit Site Details (name, realm, connection URL)
+activate AC
+AC->>BFF: POST /gateway/create
+activate BFF
+BFF->>GS: Create Gateway Configuration
+activate GS
+GS->>DB: INSERT Gateway Record
+activate DB
+DB-->>GS: Gateway ID
+deactivate DB
+GS->>GS: Generate Connection Token
+GS-->>BFF: Gateway Credentials & Token
+deactivate GS
+BFF-->>AC: Gateway Created
+deactivate BFF
+AC-->>SA: Display Connection Token
+deactivate AC
+
+Note over SA,RG: Token Distribution & Remote Installation
+SA->>RG: Share Connection Token (Secure Channel)
+activate RG
+RG->>RG: Install Gateway Software
+RG->>RG: Input Connection Token
+deactivate RG
+
+Note over RG,GS: Connection Initiation & Authentication
+RG->>GS: Establish Tunnel (Connection Token)
+activate RG
+activate GS
+GS->>AD: POST /auth/validate-token
+activate AD
+alt Valid Token
+    AD-->>GS: Token Valid (Realm, Permissions)
+    deactivate AD
+    GS->>DB: GET Gateway Configuration
+    activate DB
+    DB-->>GS: Gateway Details
+    deactivate DB
+    GS->>GS: Create Persistent Tunnel
+    GS-->>RG: Tunnel Established
+    Note over GS,RG: Tunnel Establishment Successful
+    
+    Note over RG,DB: Asset Discovery & Synchronization
+    RG->>RG: Discover Local Assets
+    RG->>GS: POST /assets/sync (Asset Metadata)
+    GS->>DB: INSERT Remote Asset Records (with Realm Association)
+    activate DB
+    DB-->>GS: Asset Records Created
+    deactivate DB
+    GS-->>RG: Sync Successful
+    
+    Note over SA,DB: Cross-Realm Access & Monitoring
+    RG->>GS: Send Gateway Status (CONNECTED)
+    GS->>DB: UPDATE Gateway Status
+    activate DB
+    DB-->>GS: Status Updated
+    deactivate DB
+    GS-->>RG: ACK
+    deactivate GS
+    deactivate RG
+    
+    SA->>AC: View Remote Assets
+    activate SA
+    activate AC
+    AC->>BFF: GET /assets?realm=remote
+    activate BFF
+    BFF->>DB: Query Remote Assets
+    activate DB
+    DB-->>BFF: Asset List
+    deactivate DB
+    BFF-->>AC: Remote Assets Data
+    deactivate BFF
+    AC-->>SA: Display Remote Assets
+    deactivate AC
+    deactivate SA
+    
+    Note over RG,DB: Data Flow - Sensor Data
+    RG->>GS: POST /telemetry (Sensor Data)
+    activate RG
+    activate GS
+    GS->>DB: INSERT Time-Series Data
+    activate DB
+    DB-->>GS: Data Stored
+    deactivate DB
+    GS-->>RG: ACK
+    deactivate GS
+    deactivate RG
+    
+    Note over SA,AC: Status Monitoring
+    SA->>AC: Check Gateway Status
+    activate SA
+    activate AC
+    AC->>BFF: GET /gateway/status
+    activate BFF
+    BFF->>DB: Query Gateway Status
+    activate DB
+    DB-->>BFF: Status: CONNECTED
+    deactivate DB
+    BFF-->>AC: Gateway Status
+    deactivate BFF
+    AC-->>SA: Display Status: CONNECTED
+    deactivate AC
+    deactivate SA
+    
+else Invalid Token
+    AD-->>GS: Token Invalid
+    deactivate AD
+    GS-->>RG: Error (Authentication Failed)
+    deactivate GS
+    Note over RG: Connection Rejected
+    deactivate RG
+end
+
+Note over RG,GS: Error Handling - Connection Failure
+RG->>GS: Heartbeat Request
+activate RG
+activate GS
+alt Connection Active
+    GS-->>RG: Heartbeat ACK
+    deactivate GS
+    deactivate RG
+else Connection Failed
+    GS--XRG: Connection Timeout
+    deactivate GS
+    Note over RG: Trigger Reconnection Attempt
+    RG->>GS: Reconnect with Token
+    activate RG
+    activate GS
+    alt Reconnection Successful
+        GS->>DB: UPDATE Gateway Status (CONNECTED)
+        activate DB
+        DB-->>GS: Updated
+        deactivate DB
+        GS-->>RG: Reconnected
+        deactivate GS
+        deactivate RG
+    else Reconnection Failed
+        GS->>DB: UPDATE Gateway Status (ERROR)
+        activate DB
+        DB-->>GS: Updated
+        deactivate DB
+        GS-->>RG: Reconnection Failed
+        deactivate GS
+        Note over RG: Retry with Backoff
+        deactivate RG
+    end
+end
+```",gateway-multi-tenancy,high,OpenRemote OpenAPI - Gateway Operations
+Multi-Tenant Gateway Registration with Role-Based Provisioning,"Purpose: Multi-Tenant Gateway Registration with Role-Based Provisioning
+Main Components: Tenant Administrator, Admin Portal, API Gateway, Gateway Provisioning Service, Edge Gateway Device, Keycloak Identity Provider, PostgreSQL Database, Message Broker
+Interactions:
+1. Tenant Onboarding: Tenant administrator accesses admin portal to register a new edge location for their organization.
+2. Gateway Provisioning Request: User selects ""Provision Gateway"" and specifies site metadata (location name, tenant realm, geographic coordinates, gateway model).
+3. Authorization Check: API Gateway validates tenant administrator has GATEWAY_ADMIN role via Keycloak before proceeding.
+4. Certificate Generation: Gateway Provisioning Service generates X.509 certificates and creates unique gateway identifier.
+5. Configuration Package: System bundles certificates, configuration files, and bootstrap script into downloadable package.
+6. Offline Distribution: Administrator downloads package and transfers to edge site via secure offline method.
+7. Gateway Bootstrap: On-site technician runs bootstrap script which registers device and initiates handshake.
+8. Mutual TLS Authentication: Edge gateway and Gateway Provisioning Service perform mutual TLS authentication using certificates.
+9. Realm Isolation: Gateway Provisioning Service assigns gateway to tenant-specific realm ensuring data isolation.
+10. Device Registration: System creates gateway record in PostgreSQL with tenant association and publishes event to Message Broker.
+11. Initial Synchronization: Edge gateway pulls tenant-specific asset templates and policy configurations.
+12. Health Monitoring: Gateway begins sending heartbeat messages; admin portal displays real-time status (ONLINE, DEGRADED, OFFLINE, PROVISIONING).
+13. Asset Stream: Gateway publishes discovered asset telemetry to tenant-isolated message topics.
+14. Error Scenarios: Certificate expiration triggers renewal workflow; realm mismatch prevents registration; duplicate gateway ID returns conflict error; network timeout initiates exponential backoff retry; missing role permissions return 403 forbidden.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Multi-Tenant Gateway Registration with Role-Based Provisioning
+Main Components: Tenant Administrator, Admin Portal, API Gateway, Gateway Provisioning Service, Edge Gateway Device, Keycloak Identity Provider, PostgreSQL Database, Message Broker
+Interactions:
+1. Tenant Onboarding: Tenant administrator accesses admin portal to register a new edge location for their organization.
+2. Gateway Provisioning Request: User selects ""Provision Gateway"" and specifies site metadata (location name, tenant realm, geographic coordinates, gateway model).
+3. Authorization Check: API Gateway validates tenant administrator has GATEWAY_ADMIN role via Keycloak before proceeding.
+4. Certificate Generation: Gateway Provisioning Service generates X.509 certificates and creates unique gateway identifier.
+5. Configuration Package: System bundles certificates, configuration files, and bootstrap script into downloadable package.
+6. Offline Distribution: Administrator downloads package and transfers to edge site via secure offline method.
+7. Gateway Bootstrap: On-site technician runs bootstrap script which registers device and initiates handshake.
+8. Mutual TLS Authentication: Edge gateway and Gateway Provisioning Service perform mutual TLS authentication using certificates.
+9. Realm Isolation: Gateway Provisioning Service assigns gateway to tenant-specific realm ensuring data isolation.
+10. Device Registration: System creates gateway record in PostgreSQL with tenant association and publishes event to Message Broker.
+11. Initial Synchronization: Edge gateway pulls tenant-specific asset templates and policy configurations.
+12. Health Monitoring: Gateway begins sending heartbeat messages; admin portal displays real-time status (ONLINE, DEGRADED, OFFLINE, PROVISIONING).
+13. Asset Stream: Gateway publishes discovered asset telemetry to tenant-isolated message topics.
+14. Error Scenarios: Certificate expiration triggers renewal workflow; realm mismatch prevents registration; duplicate gateway ID returns conflict error; network timeout initiates exponential backoff retry; missing role permissions return 403 forbidden.
+","```sequenceDiagram
+sequenceDiagram
+participant TA as Tenant Administrator
+participant AP as Admin Portal
+participant AG as API Gateway
+participant GPS as Gateway Provisioning Service
+participant KC as Keycloak Identity Provider
+participant DB as PostgreSQL Database
+participant MB as Message Broker
+participant EGD as Edge Gateway Device
+
+Note over TA,AP: Tenant Onboarding
+TA->>AP: Access Admin Portal
+activate AP
+AP-->>TA: Display Dashboard
+deactivate AP
+
+Note over TA,AP: Gateway Provisioning Request
+TA->>AP: Select ""Provision Gateway"" with Site Metadata
+activate AP
+AP->>AG: POST /gateways/provision (location, tenant realm, coordinates, model)
+activate AG
+
+Note over AG,KC: Authorization Check
+AG->>KC: Validate Token & Check GATEWAY_ADMIN Role
+activate KC
+alt Has GATEWAY_ADMIN Role
+    KC-->>AG: Role Verified
+    deactivate KC
+    
+    AG->>GPS: Initiate Gateway Provisioning
+    activate GPS
+    
+    Note over GPS: Certificate Generation
+    GPS->>GPS: Generate X.509 Certificates & Gateway ID
+    
+    Note over GPS: Configuration Package
+    GPS->>GPS: Bundle Certificates, Config Files, Bootstrap Script
+    GPS->>DB: Store Gateway Metadata
+    activate DB
+    DB-->>GPS: Metadata Stored
+    deactivate DB
+    
+    GPS-->>AG: Provisioning Package Ready
+    deactivate GPS
+    AG-->>AP: Package URL
+    deactivate AG
+    
+    Note over TA,AP: Offline Distribution
+    AP-->>TA: Download Configuration Package
+    deactivate AP
+    TA->>TA: Transfer Package to Edge Site (Secure Offline)
+    
+    Note over EGD: Gateway Bootstrap
+    TA->>EGD: Install Package & Run Bootstrap Script
+    activate EGD
+    EGD->>GPS: Register Device & Initiate Handshake
+    activate GPS
+    
+    Note over EGD,GPS: Mutual TLS Authentication
+    EGD->>GPS: Client Certificate
+    GPS->>EGD: Server Certificate
+    alt Certificates Valid
+        GPS->>GPS: Validate Certificate Chain
+        
+        Note over GPS: Realm Isolation
+        GPS->>GPS: Verify Tenant Realm Match
+        alt Realm Matches
+            Note over GPS,DB: Device Registration
+            GPS->>DB: Create Gateway Record with Tenant Association
+            activate DB
+            alt Gateway ID Unique
+                DB-->>GPS: Gateway Record Created
+                deactivate DB
+                GPS->>MB: Publish Gateway Registered Event
+                activate MB
+                MB-->>GPS: Event Published
+                deactivate MB
+                
+                GPS-->>EGD: Registration Successful
+                deactivate GPS
+                
+                Note over EGD: Initial Synchronization
+                EGD->>GPS: GET /templates (tenant-specific)
+                activate GPS
+                GPS->>DB: Fetch Asset Templates
+                activate DB
+                DB-->>GPS: Templates Data
+                deactivate DB
+                GPS-->>EGD: Asset Templates
+                deactivate GPS
+                
+                EGD->>GPS: GET /policies (tenant-specific)
+                activate GPS
+                GPS->>DB: Fetch Policy Configurations
+                activate DB
+                DB-->>GPS: Policy Data
+                deactivate DB
+                GPS-->>EGD: Policy Configurations
+                deactivate GPS
+                
+                Note over EGD,AP: Health Monitoring
+                EGD->>MB: Publish Heartbeat Messages
+                activate MB
+                MB-->>EGD: Acknowledged
+                deactivate MB
+                
+                AP->>MB: Subscribe to Gateway Status
+                activate AP
+                activate MB
+                MB-->>AP: Gateway Status (ONLINE)
+                deactivate MB
+                AP-->>TA: Display Real-Time Status
+                deactivate AP
+                
+                Note over EGD,MB: Asset Stream
+                EGD->>MB: Publish Asset Telemetry (Tenant-Isolated Topic)
+                activate MB
+                MB-->>EGD: Acknowledged
+                deactivate MB
+                deactivate EGD
+                
+            else Duplicate Gateway ID
+                DB-->>GPS: Conflict Error
+                deactivate DB
+                GPS-->>EGD: Error 409 (Duplicate Gateway ID)
+                deactivate GPS
+                deactivate EGD
+            end
+            
+        else Realm Mismatch
+            GPS-->>EGD: Error 403 (Realm Mismatch - Registration Denied)
+            deactivate GPS
+            deactivate EGD
+        end
+        
+    else Certificate Expired
+        GPS->>GPS: Detect Certificate Expiration
+        Note over GPS: Certificate Renewal Workflow
+        GPS-->>EGD: Error 401 (Certificate Expired - Renewal Required)
+        deactivate GPS
+        deactivate EGD
+    end
+    
+else Missing GATEWAY_ADMIN Role
+    KC-->>AG: Role Verification Failed
+    deactivate KC
+    AG-->>AP: Error 403 (Forbidden - Missing Permissions)
+    deactivate AG
+    AP-->>TA: Error Message (Insufficient Permissions)
+    deactivate AP
+end
+
+Note over EGD,GPS: Network Timeout Scenario
+alt Network Timeout
+    EGD->>GPS: Registration Request
+    activate EGD
+    activate GPS
+    GPS-XEGDː Timeout
+    deactivate GPS
+    Note over EGD: Exponential Backoff Retry
+    EGD->>EGD: Wait & Retry with Backoff
+    deactivate EGD
+end
+```",gateway-multi-tenancy,9,variation_of_multi-realm-gateway
+Inviting New User with Role Assignment,"Purpose: Inviting New User with Role Assignment
+Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Email Service, Azure AD, Database
+Interactions:
+1. User Management Access: Administrator navigates to user management section in admin console.
+2. Invite Action: Administrator clicks ""Invite User"" and fills form (email, realm, role).
+3. Role Selection: Administrator selects role from dropdown (e.g., Facility Manager, Read-Only Viewer).
+4. Permission Configuration: Administrator optionally restricts access to specific asset groups.
+5. Invitation Submission: Administrator clicks ""Send Invitation"" to create user account.
+6. Authentication Check: BFF validates administrator's elevated permissions with Azure AD.
+7. User Creation: User Service creates user record in Azure AD with selected role.
+8. Email Notification: Email Service sends invitation email with secure setup link and temporary password.
+9. Database Recording: User Service stores user metadata and role assignments in database.
+10. New User Setup: Invited user clicks link, sets permanent password, and logs in first time.
+11. Dashboard Access: New user sees dashboard customized based on their assigned role and permissions.
+12. Asset Visibility: User can only access assets within their assigned realm and permission scope.
+13. Error Cases: Duplicate email returns error; invalid role assignment shows validation message.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Inviting New User with Role Assignment
+Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Email Service, Azure AD, Database
+Interactions:
+1. User Management Access: Administrator navigates to user management section in admin console.
+2. Invite Action: Administrator clicks ""Invite User"" and fills form (email, realm, role).
+3. Role Selection: Administrator selects role from dropdown (e.g., Facility Manager, Read-Only Viewer).
+4. Permission Configuration: Administrator optionally restricts access to specific asset groups.
+5. Invitation Submission: Administrator clicks ""Send Invitation"" to create user account.
+6. Authentication Check: BFF validates administrator's elevated permissions with Azure AD.
+7. User Creation: User Service creates user record in Azure AD with selected role.
+8. Email Notification: Email Service sends invitation email with secure setup link and temporary password.
+9. Database Recording: User Service stores user metadata and role assignments in database.
+10. New User Setup: Invited user clicks link, sets permanent password, and logs in first time.
+11. Dashboard Access: New user sees dashboard customized based on their assigned role and permissions.
+12. Asset Visibility: User can only access assets within their assigned realm and permission scope.
+13. Error Cases: Duplicate email returns error; invalid role assignment shows validation message.
+","```sequenceDiagram
+sequenceDiagram
+participant Admin as Administrator
+participant Console as Admin Console
+participant BFF as Backend for Frontend
+participant AzureAD as Azure AD
+participant UserSvc as User Service
+participant EmailSvc as Email Service
+participant DB as Database
+participant NewUser as Invited User
+
+Note over Admin,Console: User Management Access
+Admin->>Console: Navigate to User Management
+activate Console
+Console-->>Admin: Display User Management UI
+deactivate Console
+
+Note over Admin,Console: Invite New User
+Admin->>Console: Click ""Invite User""
+activate Console
+Console-->>Admin: Display Invitation Form
+deactivate Console
+
+Admin->>Console: Fill Form (Email, Realm, Role)
+activate Console
+Console-->>Admin: Show Role Dropdown
+deactivate Console
+
+Admin->>Console: Select Role (e.g., Facility Manager)
+activate Console
+Console-->>Admin: Display Role Options
+deactivate Console
+
+Admin->>Console: Configure Permissions (Asset Groups)
+activate Console
+Console-->>Admin: Show Permission Settings
+deactivate Console
+
+Note over Admin,BFF: Submit Invitation
+Admin->>Console: Click ""Send Invitation""
+activate Console
+Console->>BFF: POST /users/invite (Email, Realm, Role, Permissions)
+activate BFF
+
+Note over BFF,AzureAD: Authentication Check
+BFF->>AzureAD: Validate Administrator Permissions
+activate AzureAD
+alt Valid Admin Permissions
+    AzureAD-->>BFF: Permissions Validated
+    deactivate AzureAD
+    
+    BFF->>UserSvc: POST /users/create (User Details)
+    activate UserSvc
+    
+    UserSvc->>DB: Check for Duplicate Email
+    activate DB
+    alt Email Does Not Exist
+        DB-->>UserSvc: No Duplicate Found
+        deactivate DB
+        
+        UserSvc->>AzureAD: Create User with Role
+        activate AzureAD
+        alt User Creation Successful
+            AzureAD-->>UserSvc: User Created (UserID, Temp Password)
+            deactivate AzureAD
+            
+            UserSvc->>DB: Store User Metadata (UserID, Role, Realm, Permissions)
+            activate DB
+            DB-->>UserSvc: User Record Saved
+            deactivate DB
+            
+            UserSvc->>EmailSvc: POST /email/send (Email, Setup Link, Temp Password)
+            activate EmailSvc
+            alt Email Sent Successfully
+                EmailSvc-->>UserSvc: Email Sent Confirmation
+                deactivate EmailSvc
+                
+                UserSvc-->>BFF: User Created Successfully
+                deactivate UserSvc
+                BFF-->>Console: Success (User Invited)
+                deactivate BFF
+                Console-->>Admin: Display Success Message
+                deactivate Console
+            else Email Send Failed
+                EmailSvc-->>UserSvc: Email Delivery Failed
+                deactivate EmailSvc
+                UserSvc-->>BFF: Warning (User Created but Email Failed)
+                deactivate UserSvc
+                BFF-->>Console: Partial Success
+                deactivate BFF
+                Console-->>Admin: Display Warning Message
+                deactivate Console
+            end
+        else Azure AD Creation Failed
+            AzureAD-->>UserSvc: Error (User Creation Failed)
+            deactivate AzureAD
+            UserSvc-->>BFF: Error (Azure AD Error)
+            deactivate UserSvc
+            BFF-->>Console: Error (System Error)
+            deactivate BFF
+            Console-->>Admin: Display System Error
+            deactivate Console
+        end
+    else Duplicate Email Found
+        DB-->>UserSvc: Duplicate Email Error
+        deactivate DB
+        UserSvc-->>BFF: Error (Duplicate Email)
+        deactivate UserSvc
+        BFF-->>Console: Error (Email Already Exists)
+        deactivate BFF
+        Console-->>Admin: Display Duplicate Email Error
+        deactivate Console
+    end
+else Invalid Admin Permissions
+    AzureAD-->>BFF: Permission Denied
+    deactivate AzureAD
+    BFF-->>Console: Error (Unauthorized)
+    deactivate BFF
+    Console-->>Admin: Display Authorization Error
+    deactivate Console
+end
+
+Note over NewUser,Console: New User Setup
+NewUser->>Console: Click Setup Link from Email
+activate Console
+Console-->>NewUser: Display Password Setup Page
+deactivate Console
+
+NewUser->>Console: Enter Temporary Password & Set New Password
+activate Console
+Console->>BFF: POST /users/setup (UserID, Temp Password, New Password)
+activate BFF
+BFF->>AzureAD: Validate & Update Password
+activate AzureAD
+alt Password Update Successful
+    AzureAD-->>BFF: Password Updated
+    deactivate AzureAD
+    BFF->>UserSvc: Update User Status (Active)
+    activate UserSvc
+    UserSvc->>DB: Update User Status
+    activate DB
+    DB-->>UserSvc: Status Updated
+    deactivate DB
+    UserSvc-->>BFF: User Activated
+    deactivate UserSvc
+    BFF-->>Console: Setup Complete
+    deactivate BFF
+    Console-->>NewUser: Redirect to Login
+    deactivate Console
+else Password Update Failed
+    AzureAD-->>BFF: Error (Invalid Temporary Password)
+    deactivate AzureAD
+    BFF-->>Console: Error (Setup Failed)
+    deactivate BFF
+    Console-->>NewUser: Display Setup Error
+    deactivate Console
+end
+
+Note over NewUser,Console: First Login
+NewUser->>Console: Login (Email, New Password)
+activate Console
+Console->>BFF: POST /auth/login (Credentials)
+activate BFF
+BFF->>AzureAD: Authenticate User
+activate AzureAD
+alt Authentication Successful
+    AzureAD-->>BFF: Auth Token & User Claims
+    deactivate AzureAD
+    BFF->>UserSvc: GET /users/profile (UserID)
+    activate UserSvc
+    UserSvc->>DB: Fetch User Role & Permissions
+    activate DB
+    DB-->>UserSvc: User Profile (Role, Realm, Permissions)
+    deactivate DB
+    UserSvc-->>BFF: User Profile Data
+    deactivate UserSvc
+    BFF-->>Console: Auth Token & Profile
+    deactivate BFF
+    Console-->>NewUser: Display Dashboard (Role-Based)
+    deactivate Console
+    
+    Note over NewUser,Console: Dashboard Access with Role-Based Permissions
+    NewUser->>Console: Request Dashboard Data
+    activate Console
+    Console->>BFF: GET /dashboard (UserID, Token)
+    activate BFF
+    BFF->>UserSvc: GET /assets/accessible (UserID, Permissions)
+    activate UserSvc
+    UserSvc->>DB: Query Assets by Realm & Permissions
+    activate DB
+    DB-->>UserSvc: Filtered Asset List
+    deactivate DB
+    UserSvc-->>BFF: Accessible Assets
+    deactivate UserSvc
+    BFF-->>Console: Dashboard Data (Role-Customized)
+    deactivate BFF
+    Console-->>NewUser: Display Customized Dashboard
+    deactivate Console
+else Authentication Failed
+    AzureAD-->>BFF: Error (Invalid Credentials)
+    deactivate AzureAD
+    BFF-->>Console: Error (Login Failed)
+    deactivate BFF
+    Console-->>NewUser: Display Login Error
+    deactivate Console
+end
+```",user-management,medium,OpenRemote OpenAPI - User Operations
+Modifying User Roles and Permissions,"Purpose: Modifying User Roles and Permissions
+Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Audit Service, Azure AD, Database, Notification Service
+Interactions:
+1. User List Access: Administrator navigates to user management section and views list of existing users.
+2. User Selection: Administrator searches for specific user by email or username and selects their profile.
+3. Current Permissions Review: Administrator views user's current role assignments and asset group access.
+4. Role Modification: Administrator clicks ""Edit Permissions"" and changes user role (e.g., from Read-Only Viewer to Facility Manager).
+5. Asset Group Update: Administrator adds or removes access to specific asset groups or realms.
+6. Change Preview: System displays summary of changes showing old vs new permissions.
+7. Confirmation Submission: Administrator confirms changes by clicking ""Update Permissions"".
+8. Authorization Validation: BFF verifies administrator has sufficient privileges to modify user roles via Azure AD.
+9. Active Session Check: User Service checks if target user has active sessions that may be affected.
+10. Role Update: User Service updates user role in Azure AD and synchronizes with database.
+11. Audit Logging: Audit Service records permission change with timestamp, administrator ID, and modification details.
+12. User Notification: Notification Service sends email to affected user informing them of permission changes.
+13. Session Invalidation: If role downgrade occurred, system invalidates user's active sessions requiring re-login.
+14. Dashboard Refresh: Upon next login, user sees updated dashboard reflecting new role and asset visibility.
+15. Error Cases: Attempting to remove last administrator returns error; modifying non-existent user shows not found message; concurrent modification conflict triggers retry prompt; downgrading own administrator role requires additional confirmation.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Modifying User Roles and Permissions
+Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Audit Service, Azure AD, Database, Notification Service
+Interactions:
+1. User List Access: Administrator navigates to user management section and views list of existing users.
+2. User Selection: Administrator searches for specific user by email or username and selects their profile.
+3. Current Permissions Review: Administrator views user's current role assignments and asset group access.
+4. Role Modification: Administrator clicks ""Edit Permissions"" and changes user role (e.g., from Read-Only Viewer to Facility Manager).
+5. Asset Group Update: Administrator adds or removes access to specific asset groups or realms.
+6. Change Preview: System displays summary of changes showing old vs new permissions.
+7. Confirmation Submission: Administrator confirms changes by clicking ""Update Permissions"".
+8. Authorization Validation: BFF verifies administrator has sufficient privileges to modify user roles via Azure AD.
+9. Active Session Check: User Service checks if target user has active sessions that may be affected.
+10. Role Update: User Service updates user role in Azure AD and synchronizes with database.
+11. Audit Logging: Audit Service records permission change with timestamp, administrator ID, and modification details.
+12. User Notification: Notification Service sends email to affected user informing them of permission changes.
+13. Session Invalidation: If role downgrade occurred, system invalidates user's active sessions requiring re-login.
+14. Dashboard Refresh: Upon next login, user sees updated dashboard reflecting new role and asset visibility.
+15. Error Cases: Attempting to remove last administrator returns error; modifying non-existent user shows not found message; concurrent modification conflict triggers retry prompt; downgrading own administrator role requires additional confirmation.
+","```sequenceDiagram
+sequenceDiagram
+participant Admin as Administrator
+participant Console as Admin Console
+participant BFF as Backend for Frontend
+participant UserSvc as User Service
+participant AuditSvc as Audit Service
+participant AzureAD as Azure AD
+participant DB as Database
+participant NotifSvc as Notification Service
+
+Note over Admin,Console: User List Access
+Admin->>Console: Navigate to User Management
+activate Console
+Console->>BFF: GET /users
+activate BFF
+BFF->>UserSvc: GET /users/list
+activate UserSvc
+UserSvc->>DB: Query users
+activate DB
+DB-->>UserSvc: Users data
+deactivate DB
+UserSvc-->>BFF: Users list
+deactivate UserSvc
+BFF-->>Console: Users list
+deactivate BFF
+Console-->>Admin: Display users list
+deactivate Console
+
+Note over Admin,Console: User Selection
+Admin->>Console: Search user (email/username)
+activate Console
+Console->>BFF: GET /users/search?query={searchTerm}
+activate BFF
+BFF->>UserSvc: GET /users/search?query={searchTerm}
+activate UserSvc
+UserSvc->>DB: Query user by criteria
+activate DB
+alt User Found
+    DB-->>UserSvc: User data
+    deactivate DB
+    UserSvc-->>BFF: User profile
+    deactivate UserSvc
+    BFF-->>Console: User profile
+    deactivate BFF
+    Console-->>Admin: Display user profile
+    deactivate Console
+    
+    Note over Admin,Console: Current Permissions Review
+    Admin->>Console: Select user profile
+    activate Console
+    Console->>BFF: GET /users/{userId}/permissions
+    activate BFF
+    BFF->>UserSvc: GET /users/{userId}/permissions
+    activate UserSvc
+    UserSvc->>DB: Query user roles and asset groups
+    activate DB
+    DB-->>UserSvc: Current permissions
+    deactivate DB
+    UserSvc-->>BFF: Current role and asset groups
+    deactivate UserSvc
+    BFF-->>Console: Current permissions
+    deactivate BFF
+    Console-->>Admin: Display current permissions
+    deactivate Console
+    
+    Note over Admin,Console: Role Modification
+    Admin->>Console: Click ""Edit Permissions""
+    activate Console
+    Console-->>Admin: Show edit form
+    deactivate Console
+    Admin->>Console: Change role and asset groups
+    activate Console
+    Console-->>Admin: Display change preview
+    deactivate Console
+    
+    Note over Admin,Console: Change Preview & Confirmation
+    Admin->>Console: Click ""Update Permissions""
+    activate Console
+    Console->>BFF: PUT /users/{userId}/permissions
+    activate BFF
+    
+    Note over BFF,AzureAD: Authorization Validation
+    BFF->>AzureAD: Validate admin privileges
+    activate AzureAD
+    alt Admin Has Sufficient Privileges
+        AzureAD-->>BFF: Authorization granted
+        deactivate AzureAD
+        
+        BFF->>UserSvc: PUT /users/{userId}/permissions
+        activate UserSvc
+        
+        Note over UserSvc: Active Session Check
+        UserSvc->>DB: Check active sessions
+        activate DB
+        DB-->>UserSvc: Active sessions info
+        deactivate DB
+        
+        alt Valid Permission Change
+            alt Last Administrator Check
+                UserSvc->>DB: Count administrators
+                activate DB
+                DB-->>UserSvc: Administrator count
+                deactivate DB
+                alt Not Removing Last Admin
+                    alt Self-Downgrade Check
+                        alt Self-Downgrading Admin Role
+                            UserSvc-->>BFF: Require additional confirmation
+                            deactivate UserSvc
+                            BFF-->>Console: Request additional confirmation
+                            deactivate BFF
+                            Console-->>Admin: Show confirmation dialog
+                            deactivate Console
+                            Admin->>Console: Confirm self-downgrade
+                            activate Console
+                            Console->>BFF: PUT /users/{userId}/permissions (confirmed)
+                            activate BFF
+                            BFF->>UserSvc: PUT /users/{userId}/permissions (confirmed)
+                            activate UserSvc
+                        end
+                    end
+                    
+                    Note over UserSvc,AzureAD: Role Update
+                    UserSvc->>AzureAD: Update user role
+                    activate AzureAD
+                    alt Role Update Successful
+                        AzureAD-->>UserSvc: Role updated
+                        deactivate AzureAD
+                        UserSvc->>DB: Update user permissions
+                        activate DB
+                        alt No Concurrent Modification
+                            DB-->>UserSvc: Permissions updated
+                            deactivate DB
+                            
+                            Note over AuditSvc: Audit Logging
+                            UserSvc->>AuditSvc: POST /audit/log
+                            activate AuditSvc
+                            AuditSvc->>DB: Record permission change
+                            activate DB
+                            DB-->>AuditSvc: Audit logged
+                            deactivate DB
+                            AuditSvc-->>UserSvc: Audit recorded
+                            deactivate AuditSvc
+                            
+                            Note over NotifSvc: User Notification
+                            UserSvc->>NotifSvc: POST /notifications/send
+                            activate NotifSvc
+                            NotifSvc-->>UserSvc: Notification queued
+                            deactivate NotifSvc
+                            NotifSvc->>NotifSvc: Send email to user
+                            
+                            Note over UserSvc: Session Invalidation
+                            alt Role Downgrade Occurred
+                                UserSvc->>DB: Invalidate active sessions
+                                activate DB
+                                DB-->>UserSvc: Sessions invalidated
+                                deactivate DB
+                            end
+                            
+                            UserSvc-->>BFF: Permissions updated successfully
+                            deactivate UserSvc
+                            BFF-->>Console: Success response
+                            deactivate BFF
+                            Console-->>Admin: Display success message
+                            deactivate Console
+                        else Concurrent Modification Conflict
+                            DB-->>UserSvc: Conflict error
+                            deactivate DB
+                            UserSvc-->>BFF: Conflict error
+                            deactivate UserSvc
+                            BFF-->>Console: Conflict error
+                            deactivate BFF
+                            Console-->>Admin: Show retry prompt
+                            deactivate Console
+                        end
+                    else Azure AD Update Failed
+                        AzureAD-->>UserSvc: Update failed
+                        deactivate AzureAD
+                        UserSvc-->>BFF: Error updating role
+                        deactivate UserSvc
+                        BFF-->>Console: Error response
+                        deactivate BFF
+                        Console-->>Admin: Display error message
+                        deactivate Console
+                    end
+                else Removing Last Administrator
+                    UserSvc-->>BFF: Error (Cannot remove last administrator)
+                    deactivate UserSvc
+                    BFF-->>Console: Error (Cannot remove last administrator)
+                    deactivate BFF
+                    Console-->>Admin: Display error message
+                    deactivate Console
+                end
+            end
+        else Invalid Permission Change
+            UserSvc-->>BFF: Validation error
+            deactivate UserSvc
+            BFF-->>Console: Validation error
+            deactivate BFF
+            Console-->>Admin: Display validation error
+            deactivate Console
+        end
+    else Admin Lacks Privileges
+        AzureAD-->>BFF: Authorization denied
+        deactivate AzureAD
+        BFF-->>Console: Unauthorized error
+        deactivate BFF
+        Console-->>Admin: Display unauthorized message
+        deactivate Console
+    end
+else User Not Found
+    DB-->>UserSvc: User not found
+    deactivate DB
+    UserSvc-->>BFF: Not found error
+    deactivate UserSvc
+    BFF-->>Console: Not found error
+    deactivate BFF
+    Console-->>Admin: Display user not found message
+    deactivate Console
+end
+
+Note over Admin,Console: Dashboard Refresh on Next Login
+Admin->>Console: User logs in (next session)
+activate Console
+Console->>BFF: GET /dashboard
+activate BFF
+BFF->>UserSvc: GET /users/{userId}/permissions
+activate UserSvc
+UserSvc->>DB: Query updated permissions
+activate DB
+DB-->>UserSvc: Updated permissions
+deactivate DB
+UserSvc-->>BFF: Updated role and asset visibility
+deactivate UserSvc
+BFF-->>Console: Dashboard data with new permissions
+deactivate BFF
+Console-->>Admin: Display updated dashboard
+deactivate Console
+```",user-management,advanced,variation_of_user-invite-onboarding
+Sending Multi-Channel Alert for System Event,"Purpose: Sending Multi-Channel Alert for System Event
+Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, Email Service, Push Service, Database
+Interactions:
+1. Critical Event: Temperature sensor detects critical value triggering automation rule.
+2. Notification Request: Rule Engine sends notification request to Notification Service.
+3. Recipient Resolution: Notification Service queries database for subscribed users and their preferences.
+4. Channel Selection: Service identifies user preferences (email, push, both) from user profiles.
+5. Email Dispatch: Email Service sends formatted alert email to subscribed email addresses.
+6. Push Notification: Push Service sends mobile push notification to registered devices.
+7. Mobile Alert: User receives push notification on mobile phone with alert summary.
+8. Notification Badge: Mobile app updates badge count and shows alert in notification center.
+9. Dashboard Banner: User opens web dashboard and sees banner alert at top of screen.
+10. Alert Details: User clicks notification to view full alert details and affected assets.
+11. Action Options: User can acknowledge alert, mute notifications, or adjust threshold settings.
+12. Notification History: All sent notifications logged in database for audit trail.
+13. Error Handling: Failed email delivery retries; unavailable push service logs error.
+","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Sending Multi-Channel Alert for System Event
+Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, Email Service, Push Service, Database
+Interactions:
+1. Critical Event: Temperature sensor detects critical value triggering automation rule.
+2. Notification Request: Rule Engine sends notification request to Notification Service.
+3. Recipient Resolution: Notification Service queries database for subscribed users and their preferences.
+4. Channel Selection: Service identifies user preferences (email, push, both) from user profiles.
+5. Email Dispatch: Email Service sends formatted alert email to subscribed email addresses.
+6. Push Notification: Push Service sends mobile push notification to registered devices.
+7. Mobile Alert: User receives push notification on mobile phone with alert summary.
+8. Notification Badge: Mobile app updates badge count and shows alert in notification center.
+9. Dashboard Banner: User opens web dashboard and sees banner alert at top of screen.
+10. Alert Details: User clicks notification to view full alert details and affected assets.
+11. Action Options: User can acknowledge alert, mute notifications, or adjust threshold settings.
+12. Notification History: All sent notifications logged in database for audit trail.
+13. Error Handling: Failed email delivery retries; unavailable push service logs error.
+","```sequenceDiagram
+sequenceDiagram
+participant User
+participant Mobile as Mobile App
+participant Web as Web Dashboard
+participant BFF as Backend for Frontend
+participant RuleEngine as Rule Engine
+participant NotifSvc as Notification Service
+participant DB as Database
+participant EmailSvc as Email Service
+participant PushSvc as Push Service
+
+Note over RuleEngine: Critical Event Detected
+RuleEngine->>NotifSvc: POST /notification/send (Event: Temperature Critical)
+activate NotifSvc
+
+Note over NotifSvc: Recipient Resolution
+NotifSvc->>DB: GET /users/subscribed (Event Type)
+activate DB
+DB-->>NotifSvc: User List with Preferences
+deactivate DB
+
+Note over NotifSvc: Channel Selection Processing
+NotifSvc->>EmailSvc: POST /email/send (Recipients, Alert Details)
+activate EmailSvc
+alt Email Sent Successfully
+    EmailSvc-->>NotifSvc: Success (Email Delivered)
+else Email Delivery Failed
+    EmailSvc-->>NotifSvc: Retry (Delivery Failed)
+    Note over EmailSvc: Retry mechanism triggered
+end
+deactivate EmailSvc
+
+NotifSvc->>PushSvc: POST /push/send (Device Tokens, Alert Summary)
+activate PushSvc
+alt Push Notification Sent
+    PushSvc-->>NotifSvc: Success (Push Delivered)
+else Push Service Unavailable
+    PushSvc-->>NotifSvc: Error (Service Unavailable)
+    Note over PushSvc: Error logged for retry
+end
+deactivate PushSvc
+
+Note over NotifSvc: Logging Notification History
+NotifSvc->>DB: POST /notification/log (Notification Details, Status)
+activate DB
+DB-->>NotifSvc: Log Saved
+deactivate DB
+
+NotifSvc-->>RuleEngine: Notification Processing Complete
+deactivate NotifSvc
+
+Note over User,Mobile: Mobile Alert Reception
+PushSvc->>Mobile: Push Notification (Alert Summary)
+activate Mobile
+Mobile->>Mobile: Update Badge Count
+Mobile->>Mobile: Display in Notification Center
+Mobile-->>User: Show Push Alert
+deactivate Mobile
+
+Note over User,Web: Dashboard Alert Display
+User->>Web: Open Dashboard
+activate Web
+Web->>BFF: GET /alerts/active
+activate BFF
+BFF->>DB: GET /alerts (User ID, Active Status)
+activate DB
+DB-->>BFF: Active Alerts List
+deactivate DB
+BFF-->>Web: Alert Data with Banner
+deactivate BFF
+Web-->>User: Display Banner Alert
+deactivate Web
+
+Note over User: View Alert Details
+User->>Mobile: Click Notification
+activate Mobile
+Mobile->>BFF: GET /alert/details (Alert ID)
+activate BFF
+BFF->>DB: GET /alert (Alert ID, Full Details)
+activate DB
+DB-->>BFF: Alert Details with Affected Assets
+deactivate DB
+BFF-->>Mobile: Full Alert Information
+deactivate BFF
+Mobile-->>User: Display Alert Details and Action Options
+deactivate Mobile
+
+Note over User: User Action on Alert
+User->>Mobile: Select Action (Acknowledge/Mute/Adjust)
+activate Mobile
+Mobile->>BFF: POST /alert/action (Alert ID, Action Type)
+activate BFF
+alt Acknowledge Alert
+    BFF->>DB: PUT /alert/acknowledge (Alert ID, User ID)
+    activate DB
+    DB-->>BFF: Acknowledged
+    deactivate DB
+    BFF-->>Mobile: Success (Alert Acknowledged)
+else Mute Notifications
+    BFF->>DB: PUT /user/preferences (User ID, Mute Settings)
+    activate DB
+    DB-->>BFF: Preferences Updated
+    deactivate DB
+    BFF-->>Mobile: Success (Notifications Muted)
+else Adjust Threshold Settings
+    BFF->>DB: PUT /rule/threshold (Rule ID, New Threshold)
+    activate DB
+    DB-->>BFF: Threshold Updated
+    deactivate DB
+    BFF-->>Mobile: Success (Threshold Adjusted)
+end
+deactivate BFF
+Mobile-->>User: Action Confirmation
+deactivate Mobile
+```",notifications,medium,OpenRemote OpenAPI - Notification Operations
+Escalating Multi-Level Alert with User Response Tracking,"Purpose: Escalating Multi-Level Alert with User Response Tracking
+Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, SMS Service, Email Service, Push Service, Escalation Manager, Database, User Management Service
+Interactions:
+1. Critical Event: Water leak sensor detects emergency condition triggering high-priority alert.
+2. Notification Request: Rule Engine sends urgent notification request with severity level to Notification Service.
+3. User Hierarchy Resolution: Notification Service queries User Management Service for primary and secondary on-call users.
+4. Multi-Channel Dispatch: Service sends simultaneous alerts via push notification, email, and SMS to primary user.
+5. Acknowledgment Timer: System starts 5-minute countdown timer waiting for user acknowledgment.
+6. Mobile Reception: Primary user receives push notification with critical alert details and acknowledge button.
+7. Email Alert: User receives formatted email with alert summary and direct link to dashboard.
+8. SMS Backup: User receives text message with alert code and emergency contact number.
+9. Dashboard Update: Web dashboard displays flashing critical alert banner with audio notification.
+10. No Response Detection: After 5 minutes without acknowledgment, Escalation Manager triggers secondary notification.
+11. Escalation Notification: System sends alerts to secondary on-call user and team supervisor via all channels.
+12. User Acknowledgment: Secondary user clicks acknowledge button, system records response time and user identity.
+13. Alert Resolution: User views full incident details, updates status to 'investigating', and assigns task to technician.
+14. Notification Log: System logs all notification attempts, delivery status, acknowledgment times, and escalation events.
+15. Error Handling: SMS service timeout triggers email fallback; push service rate limit queues notifications; database write failures trigger local cache storage.","Generate a valid, syntactically correct MermaidJS UML sequence diagram based on the provided structured input:
+
+Input Format:
+- Purpose: Description of the diagram
+- Main Components: List of involved components
+- Interactions: Sequence of interactions
+
+General Guidelines:
+- Identify interactions between the Main Components, distinguishing requests (->>) and responses (-->>).
+- Structure participants in this order: Users -> Frontend (Mobile/Web) -> Backend (BFF, Middleware, SOR, DB).
+- Determine all the alternate cases needed, if-else, alt, and make sure they are all covered.
+- Make sure there is a response to every request.
+- Format API calls as REST API (e.g., `GET /asset`, `POST /alarm`).
+- Specify the exact API call you are making (e.g. `/asset/{assetId}/attribute/{attributeName}/{timestamp}`).
+- Handle alternate flows (if, if-else, nested conditions) per MermaidJS syntax.
+- Ensure syntax correctness, covering all responses, error scenarios, and system failures.
+- Use activation (`activate` actor) and deactivation (`deactivate` actor) properly.
+- Add notes where applicable.
+
+MermaidJS Syntax Rules:
+- Begin with 'sequenceDiagram'.
+- Use 'participant ActorName' or 'participant Alias as Full Name' to introduce actors.
+- Activate ('activate') actors when they receive messages; deactivate ('deactivate') after responding.
+- Treat alternate case like ""if{}"", ""if{} else {}"", nested if statements has to be handled.
+- Ensure that any actor activated before an alternate flow must deactivate after it ends.
+- Follow structured handling of conditional cases (see Example).
+- Add notes over the actor only when required. Notes should address the question of ""why"". Notes can also be used to segregate groups of request/response flows. Example: `Note over Actor: notes content`
+- Respond only with the MermaidJS code, formatted as markdown. Do not include explanations or additional text.
+
+Example Input:
+Purpose: Client-Server Request Handling
+Main Components: Client (CT), Server (SR)
+Interactions:
+Client Action: The client sends a request with data (X) to the server.
+Server Processing:
+    - The server receives the request and processes it.
+    - If the request is valid, the server sends a successful response with data (Y).
+    - If the request is invalid, the server returns an error message indicating invalid data.
+Response:
+    - Upon successful processing, the client receives the requested data.
+    - If an error occurs, the client is notified accordingly.
+
+Example Output:
+```sequenceDiagram
+participant CT as Client
+participant SR as Server
+Note over CT: Sending a request
+CT->>SR: Request (Data: X)
+activate SR
+alt Successful Response
+    SR-->>CT: Response (Data: Y)
+else Error Case
+    SR-->>CT: Error (Invalid Data)
+end
+deactivate SR
+```
+
+Purpose: Escalating Multi-Level Alert with User Response Tracking
+Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, SMS Service, Email Service, Push Service, Escalation Manager, Database, User Management Service
+Interactions:
+1. Critical Event: Water leak sensor detects emergency condition triggering high-priority alert.
+2. Notification Request: Rule Engine sends urgent notification request with severity level to Notification Service.
+3. User Hierarchy Resolution: Notification Service queries User Management Service for primary and secondary on-call users.
+4. Multi-Channel Dispatch: Service sends simultaneous alerts via push notification, email, and SMS to primary user.
+5. Acknowledgment Timer: System starts 5-minute countdown timer waiting for user acknowledgment.
+6. Mobile Reception: Primary user receives push notification with critical alert details and acknowledge button.
+7. Email Alert: User receives formatted email with alert summary and direct link to dashboard.
+8. SMS Backup: User receives text message with alert code and emergency contact number.
+9. Dashboard Update: Web dashboard displays flashing critical alert banner with audio notification.
+10. No Response Detection: After 5 minutes without acknowledgment, Escalation Manager triggers secondary notification.
+11. Escalation Notification: System sends alerts to secondary on-call user and team supervisor via all channels.
+12. User Acknowledgment: Secondary user clicks acknowledge button, system records response time and user identity.
+13. Alert Resolution: User views full incident details, updates status to 'investigating', and assigns task to technician.
+14. Notification Log: System logs all notification attempts, delivery status, acknowledgment times, and escalation events.
+15. Error Handling: SMS service timeout triggers email fallback; push service rate limit queues notifications; database write failures trigger local cache storage.
+","```sequenceDiagram
+sequenceDiagram
+participant User as User
+participant Mobile as Mobile App
+participant Web as Web Dashboard
+participant BFF as Backend for Frontend
+participant NS as Notification Service
+participant SMS as SMS Service
+participant Email as Email Service
+participant Push as Push Service
+participant EM as Escalation Manager
+participant UMS as User Management Service
+participant DB as Database
+
+Note over NS: Critical Event Detected - Water Leak Emergency
+
+BFF->>NS: POST /notification (Severity: High, Event: Water Leak)
+activate NS
+
+NS->>UMS: GET /users/on-call/hierarchy
+activate UMS
+alt Users Found
+    UMS-->>NS: Response (Primary User, Secondary Users)
+else No Users Available
+    UMS-->>NS: Error (No On-Call Users)
+    NS-->>BFF: Error (Unable to Route Alert)
+    deactivate NS
+    deactivate UMS
+end
+deactivate UMS
+
+Note over NS: Multi-Channel Dispatch to Primary User
+
+par Push Notification
+    NS->>Push: POST /send (User: Primary, Alert Details)
+    activate Push
+    alt Push Success
+        Push->>Mobile: Push Notification (Critical Alert)
+        activate Mobile
+        Push-->>NS: Success (Delivered)
+    else Rate Limit Exceeded
+        Push-->>NS: Error (Rate Limited - Queued)
+    else Push Service Failure
+        Push-->>NS: Error (Service Unavailable)
+    end
+    deactivate Push
+and Email Notification
+    NS->>Email: POST /send (User: Primary, Alert Summary)
+    activate Email
+    alt Email Success
+        Email->>User: Email (Alert Summary + Dashboard Link)
+        Email-->>NS: Success (Sent)
+    else Email Service Failure
+        Email-->>NS: Error (SMTP Failure)
+    end
+    deactivate Email
+and SMS Notification
+    NS->>SMS: POST /send (User: Primary, Alert Code)
+    activate SMS
+    alt SMS Success
+        SMS->>User: SMS (Alert Code + Emergency Contact)
+        SMS-->>NS: Success (Delivered)
+    else SMS Timeout
+        SMS-->>NS: Error (Timeout)
+        NS->>Email: POST /send/fallback (SMS Failed)
+        activate Email
+        Email->>User: Email (SMS Fallback)
+        Email-->>NS: Fallback Sent
+        deactivate Email
+    else SMS Service Failure
+        SMS-->>NS: Error (Service Unavailable)
+    end
+    deactivate SMS
+end
+
+NS->>Web: WebSocket /alert/critical (Alert Details)
+activate Web
+Web->>User: Display Flashing Banner + Audio Alert
+Web-->>NS: Acknowledgment (Displayed)
+deactivate Web
+
+Note over NS,EM: Starting 5-Minute Acknowledgment Timer
+
+NS->>EM: POST /escalation/start (Timer: 5min, Alert ID)
+activate EM
+EM-->>NS: Timer Started
+deactivate EM
+
+NS->>DB: POST /notification/log (Attempts, Channels, Timestamp)
+activate DB
+alt Database Write Success
+    DB-->>NS: Success (Logged)
+else Database Write Failure
+    DB-->>NS: Error (Write Failed)
+    NS->>NS: Cache Locally (Fallback Storage)
+end
+deactivate DB
+
+NS-->>BFF: Response (Notification Sent, Timer Active)
+deactivate NS
+
+Note over User,Mobile: Waiting for User Acknowledgment (5 Minutes)
+
+alt User Acknowledges Within 5 Minutes
+    Mobile->>BFF: POST /alert/acknowledge (User: Primary, Alert ID)
+    activate BFF
+    BFF->>NS: POST /acknowledgment (User ID, Timestamp)
+    activate NS
+    NS->>EM: DELETE /escalation/cancel (Alert ID)
+    activate EM
+    EM-->>NS: Escalation Cancelled
+    deactivate EM
+    NS->>DB: POST /acknowledgment/log (User: Primary, Response Time)
+    activate DB
+    alt Database Success
+        DB-->>NS: Success (Logged)
+    else Database Failure
+        DB-->>NS: Error (Write Failed)
+        NS->>NS: Cache Locally
+    end
+    deactivate DB
+    NS-->>BFF: Success (Acknowledged)
+    deactivate NS
+    BFF-->>Mobile: Response (Alert Acknowledged)
+    deactivate BFF
+    Mobile->>User: Confirmation (Acknowledged)
+    deactivate Mobile
+    
+    Note over User,Web: User Investigates and Resolves Alert
+    
+    User->>Web: View Incident Details
+    activate Web
+    Web->>BFF: GET /incident/{alertId}
+    activate BFF
+    BFF->>DB: SELECT incident details
+    activate DB
+    DB-->>BFF: Incident Data
+    deactivate DB
+    BFF-->>Web: Response (Incident Details)
+    deactivate BFF
+    Web->>User: Display Full Details
+    deactivate Web
+    
+    User->>Web: Update Status (Investigating) + Assign Technician
+    activate Web
+    Web->>BFF: PUT /incident/{alertId}/status (Status: Investigating, Assignee: Technician)
+    activate BFF
+    BFF->>DB: UPDATE incident status
+    activate DB
+    alt Update Success
+        DB-->>BFF: Success (Updated)
+        BFF-->>Web: Response (Status Updated)
+        Web->>User: Confirmation (Status Updated)
+    else Update Failure
+        DB-->>BFF: Error (Update Failed)
+        BFF-->>Web: Error (Unable to Update)
+        Web->>User: Error Message
+    end
+    deactivate DB
+    deactivate BFF
+    deactivate Web
+
+else No Acknowledgment After 5 Minutes
+    Note over EM: 5-Minute Timer Expired - Triggering Escalation
+    
+    EM->>NS: POST /notification/escalate (Secondary User, Supervisor)
+    activate NS
+    
+    NS->>UMS: GET /users/secondary (Alert ID)
+    activate UMS
+    UMS-->>NS: Response (Secondary User, Supervisor)
+    deactivate UMS
+    
+    Note over NS: Multi-Channel Dispatch to Secondary User and Supervisor
+    
+    par Push to Secondary User
+        NS->>Push: POST /send (User: Secondary, Escalated Alert)
+        activate Push
+        alt Push Success
+            Push->>Mobile: Push Notification (Escalated Alert)
+            activate Mobile
+            Push-->>NS: Success (Delivered)
+        else Push Failure
+            Push-->>NS: Error (Push Failed)
+        end
+        deactivate Push
+    and Email to Secondary User
+        NS->>Email: POST /send (User: Secondary, Escalated Alert)
+        activate Email
+        Email->>User: Email (Escalated Alert)
+        Email-->>NS: Success (Sent)
+        deactivate Email
+    and SMS to Secondary User
+        NS->>SMS: POST /send (User: Secondary, Escalated Alert)
+        activate SMS
+        SMS->>User: SMS (Escalated Alert Code)
+        SMS-->>NS: Success (Delivered)
+        deactivate SMS
+    end
+    
+    NS->>Web: WebSocket /alert/escalated (Alert Details)
+    activate Web
+    Web->>User: Display Escalated Alert Banner
+    Web-->>NS: Acknowledgment (Displayed)
+    deactivate Web
+    
+    NS->>DB: POST /escalation/log (Reason: No Response, Users Notified, Timestamp)
+    activate DB
+    alt Database Success
+        DB-->>NS: Success (Escalation Logged)
+    else Database Failure
+        DB-->>NS: Error (Write Failed)
+        NS->>NS: Cache Locally
+    end
+    deactivate DB
+    
+    NS-->>EM: Response (Escalation Complete)
+    deactivate NS
+    
+    Note over User,Mobile: Secondary User Responds
+    
+    Mobile->>BFF: POST /alert/acknowledge (User: Secondary, Alert ID)
+    activate BFF
+    BFF->>NS: POST /acknowledgment (User: Secondary, Timestamp, Escalated: true)
+    activate NS
+    NS->>DB: POST /acknowledgment/log (User: Secondary, Response Time, Escalation Level: 2)
+    activate DB
+    alt Database Success
+        DB-->>NS: Success (Logged)
+    else Database Failure
+        DB-->>NS: Error (Write Failed)
+        NS->>NS: Cache Locally
+    end
+    deactivate DB
+    NS-->>BFF: Success (Acknowledged by Secondary)
+    deactivate NS
+    BFF-->>Mobile: Response (Alert Acknowledged)
+    deactivate BFF
+    Mobile->>User: Confirmation (Acknowledged)
+    deactivate Mobile
+    
+    Note over User,Web: Secondary User Investigates and Resolves
+    
+    User->>Web: View Incident Details
+    activate Web
+    Web->>BFF: GET /incident/{alertId}
+    activate BFF
+    BFF->>DB: SELECT incident details
+    activate DB
+    DB-->>BFF: Incident Data
+    deactivate DB
+    BFF-->>Web: Response (Incident Details)
+    deactivate BFF
+    Web->>User: Display Full Details
+    deactivate Web
+    
+    User->>Web: Update Status (Investigating) + Assign Technician
+    activate Web
+    Web->>BFF: PUT /incident/{alertId}/status (Status: Investigating, Assignee: Technician)
+    activate BFF
+    BFF->>DB: UPDATE incident status
+    activate DB
+    alt Update Success
+        DB-->>BFF: Success (Updated)
+        BFF-->>Web: Response (Status Updated)
+        Web->>User: Confirmation (Status Updated)
+    else Update Failure
+        DB-->>BFF: Error (Update Failed)
+        BFF-->>Web: Error (Unable to Update)
+        Web->>User: Error Message
+    end
+    deactivate DB
+    deactivate BFF
+    deactivate Web
+    deactivate EM
+end
+```",notifications,advanced,variation_of_notification-multi-channel

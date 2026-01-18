@@ -1,0 +1,186 @@
+# Seed Examples for OpenRemote Synthetic Data Generation
+# Product-focused with full user-to-data pipeline interactions
+
+examples:
+  - id: "asset-creation-mobile"
+    source: "OpenRemote OpenAPI - Asset Operations"
+    nl_task_title: "Creating Smart Device Asset via Mobile App"
+    nl_task_desc: |
+      Purpose: Creating Smart Device Asset via Mobile App
+      Main Components: User, Mobile App, Backend for Frontend (BFF), Asset Service, Azure AD, Database
+      Interactions:
+      1. User Login: User opens the mobile app and authenticates via Azure AD OAuth flow.
+      2. Device Discovery: User scans for new smart devices in their location.
+      3. Device Selection: User selects a discovered device (e.g., temperature sensor) to add as an asset.
+      4. Asset Creation Request: Mobile app sends asset creation request with device details to BFF.
+      5. Authentication Validation: BFF validates the user's access token with Azure AD.
+      6. Permission Check: BFF verifies user has permission to create assets in their realm.
+      7. Asset Type Validation: Asset Service validates the device type and required attributes.
+      8. Parent Asset Assignment: If user selected a parent location (e.g., Building), Asset Service verifies it exists.
+      9. Database Storage: Asset Service creates the asset record in the database with all metadata.
+      10. Success Response: Mobile app displays confirmation with the new asset details.
+      11. Error Handling: If validation fails or device already exists, appropriate error message shown to user.
+    category: "asset-management"
+    complexity: "medium"
+
+  - id: "alarm-acknowledgment"
+    source: "OpenRemote OpenAPI - Alarm Operations"
+    nl_task_title: "Acknowledging Critical Alarm on Dashboard"
+    nl_task_desc: |
+      Purpose: Acknowledging Critical Alarm on Dashboard
+      Main Components: User, Web Dashboard, Backend for Frontend (BFF), Alarm Service, Notification Service, Azure AD, Database
+      Interactions:
+      1. Alarm Notification: User receives push notification about critical alarm (HIGH severity).
+      2. Dashboard Access: User opens web dashboard and views alarm list filtered by status OPEN.
+      3. Alarm Selection: User clicks on the critical alarm to view details.
+      4. Acknowledgment Action: User clicks "Acknowledge" button and adds a comment about action taken.
+      5. Authentication Check: BFF validates user's session token with Azure AD.
+      6. Status Update Request: BFF sends alarm status update (OPEN → ACKNOWLEDGED) to Alarm Service.
+      7. State Validation: Alarm Service retrieves current alarm state and validates the status transition.
+      8. Database Update: Alarm Service updates alarm status, adds user comment with timestamp.
+      9. Notification Broadcast: Notification Service sends update to all subscribed team members.
+      10. Dashboard Refresh: User sees updated alarm status and their comment displayed.
+      11. Error Cases: Invalid transitions or missing permissions return error messages to user.
+    category: "alarm-management"
+    complexity: "medium"
+
+  - id: "historical-data-visualization"
+    source: "OpenRemote OpenAPI - Asset Datapoint Operations"
+    nl_task_title: "Viewing Historical Sensor Data in Dashboard"
+    nl_task_desc: |
+      Purpose: Viewing Historical Sensor Data in Dashboard
+      Main Components: User, Web Dashboard, Backend for Frontend (BFF), Query Service, Time-Series Database, Cache Layer, Azure AD
+      Interactions:
+      1. Dashboard Login: User logs into web dashboard with Azure AD credentials.
+      2. Asset Selection: User navigates to a temperature sensor asset page.
+      3. Time Range Selection: User selects last 7 days and hourly average aggregation for chart display.
+      4. Data Request: Dashboard sends GET request to BFF for historical datapoints.
+      5. Token Validation: BFF validates user's access token with Azure AD.
+      6. Permission Check: Query Service verifies user has read access to the asset.
+      7. Cache Lookup: Query Service checks cache for recent data matching the request.
+      8. Database Query: On cache miss, Query Service queries Time-Series Database with aggregation.
+      9. Data Aggregation: Database calculates hourly averages for the 7-day period.
+      10. Cache Update: Results are cached with 5-minute TTL for faster subsequent requests.
+      11. Chart Rendering: Dashboard receives data and renders interactive line chart.
+      12. Export Option: User can download data as CSV for offline analysis.
+      13. Error Handling: No data available shows empty state; invalid time range returns validation error.
+    category: "data-analytics"
+    complexity: "medium"
+
+  - id: "automation-rule-creation"
+    source: "OpenRemote OpenAPI - Rule Operations"
+    nl_task_title: "Creating Temperature Alert Automation Rule"
+    nl_task_desc: |
+      Purpose: Creating Temperature Alert Automation Rule
+      Main Components: User, Admin Console, Backend for Frontend (BFF), Rule Engine Service, Validation Service, Event Bus, Azure AD, Database
+      Interactions:
+      1. Console Access: Facility manager logs into admin console with elevated permissions.
+      2. Rule Builder: User navigates to automation rules section and clicks "Create New Rule".
+      3. Rule Configuration: User configures rule - "When temperature > 30°C, send email alert".
+      4. Script Writing: User writes Groovy script or uses visual flow builder for the automation logic.
+      5. Validation Request: User clicks "Validate" to check rule syntax before saving.
+      6. Syntax Validation: Validation Service parses the script and checks for syntax errors.
+      7. Rule Submission: After successful validation, user clicks "Deploy" to activate the rule.
+      8. Authentication Check: BFF validates user's admin token with Azure AD.
+      9. Compilation: Rule Engine compiles the Groovy script to bytecode.
+      10. Runtime Loading: Rule Engine loads the compiled rule into runtime environment.
+      11. Event Subscription: Rule subscribes to temperature sensor attribute change events on Event Bus.
+      12. Database Persistence: Rule is saved with status DEPLOYED in database.
+      13. Confirmation Display: Admin console shows success message with rule ID and status.
+      14. Rule Execution: When temperature exceeds 30°C, rule triggers email notification automatically.
+      15. Error Cases: Compilation errors show line numbers; runtime errors mark rule as EXECUTION_ERROR.
+    category: "automation"
+    complexity: "high"
+
+  - id: "mqtt-device-provisioning"
+    source: "https://github.com/openremote/openremote/issues/1627"
+    nl_task_title: "Auto-Provisioning IoT Device via MQTT with mTLS"
+    nl_task_desc: |
+      Purpose: Auto-Provisioning IoT Device via MQTT with mTLS
+      Main Components: IoT Device, MQTT Broker, Backend for Frontend (BFF), Provisioning Service, Authentication Service, Azure AD, Database
+      Interactions:
+      1. Device Initialization: New IoT device (temperature sensor) powers on with pre-installed X.509 certificate.
+      2. Connection Attempt: Device attempts MQTT connection to OpenRemote broker with client certificate.
+      3. TLS Handshake: MQTT Broker performs mutual TLS handshake and verifies certificate against CRL.
+      4. Certificate Extraction: Authentication Service extracts device ID from certificate CN and realm from OU.
+      5. Account Lookup: Authentication Service queries Azure AD to check if service account exists.
+      6. Auto-Provision Trigger: If account not found, Provisioning Service creates new service account.
+      7. Asset Creation: Provisioning Service creates corresponding asset in database with device metadata.
+      8. Topic Subscription: Device publishes to provisioning/{deviceID}/request topic.
+      9. Configuration Response: Provisioning Service responds on provisioning/{deviceID}/response with asset configuration.
+      10. Device Reconnection: Device disconnects and reconnects with provisioned credentials.
+      11. Authenticated Session: MQTT Broker accepts authenticated connection and device begins sending telemetry.
+      12. Dashboard Visibility: Administrator sees new device appear in asset list automatically.
+      13. Error Cases: Invalid certificate shows connection refused; CRL check failure disconnects device.
+    category: "authentication-iot"
+    complexity: "high"
+
+  - id: "multi-realm-gateway"
+    source: "OpenRemote OpenAPI - Gateway Operations"
+    nl_task_title: "Connecting Remote Site via Gateway Tunnel"
+    nl_task_desc: |
+      Purpose: Connecting Remote Site via Gateway Tunnel
+      Main Components: Site Administrator, Admin Console, Backend for Frontend (BFF), Gateway Service, Remote Gateway, Azure AD, Database
+      Interactions:
+      1. Site Setup: Site administrator logs into admin console to connect a remote facility.
+      2. Gateway Creation: User clicks "Add Gateway" and enters remote site details (name, realm, connection URL).
+      3. Credentials Generation: Admin console generates gateway credentials and displays connection token.
+      4. Token Distribution: Administrator securely shares connection token with remote site technician.
+      5. Remote Installation: Technician installs gateway software on remote site server and inputs token.
+      6. Connection Initiation: Remote gateway establishes secure tunnel to central OpenRemote instance.
+      7. Authentication: Gateway Service validates connection token with Azure AD.
+      8. Tunnel Establishment: Gateway Service creates persistent tunnel for asset synchronization.
+      9. Asset Discovery: Remote gateway discovers local assets and sends metadata to central system.
+      10. Database Sync: Gateway Service creates remote asset records in central database with realm association.
+      11. Cross-Realm Access: Central administrators can now view and manage remote assets through main dashboard.
+      12. Status Monitoring: Admin console shows gateway connection status (CONNECTED, DISCONNECTED, ERROR).
+      13. Data Flow: Sensor data from remote site flows through tunnel to central time-series database.
+      14. Error Handling: Connection failures trigger reconnection attempts; invalid token returns authentication error.
+    category: "gateway-multi-tenancy"
+    complexity: "high"
+
+  - id: "user-invite-onboarding"
+    source: "OpenRemote OpenAPI - User Operations"
+    nl_task_title: "Inviting New User with Role Assignment"
+    nl_task_desc: |
+      Purpose: Inviting New User with Role Assignment
+      Main Components: Administrator, Admin Console, Backend for Frontend (BFF), User Service, Email Service, Azure AD, Database
+      Interactions:
+      1. User Management Access: Administrator navigates to user management section in admin console.
+      2. Invite Action: Administrator clicks "Invite User" and fills form (email, realm, role).
+      3. Role Selection: Administrator selects role from dropdown (e.g., Facility Manager, Read-Only Viewer).
+      4. Permission Configuration: Administrator optionally restricts access to specific asset groups.
+      5. Invitation Submission: Administrator clicks "Send Invitation" to create user account.
+      6. Authentication Check: BFF validates administrator's elevated permissions with Azure AD.
+      7. User Creation: User Service creates user record in Azure AD with selected role.
+      8. Email Notification: Email Service sends invitation email with secure setup link and temporary password.
+      9. Database Recording: User Service stores user metadata and role assignments in database.
+      10. New User Setup: Invited user clicks link, sets permanent password, and logs in first time.
+      11. Dashboard Access: New user sees dashboard customized based on their assigned role and permissions.
+      12. Asset Visibility: User can only access assets within their assigned realm and permission scope.
+      13. Error Cases: Duplicate email returns error; invalid role assignment shows validation message.
+    category: "user-management"
+    complexity: "medium"
+
+  - id: "notification-multi-channel"
+    source: "OpenRemote OpenAPI - Notification Operations"
+    nl_task_title: "Sending Multi-Channel Alert for System Event"
+    nl_task_desc: |
+      Purpose: Sending Multi-Channel Alert for System Event
+      Main Components: User, Mobile App, Web Dashboard, Backend for Frontend (BFF), Notification Service, Email Service, Push Service, Database
+      Interactions:
+      1. Critical Event: Temperature sensor detects critical value triggering automation rule.
+      2. Notification Request: Rule Engine sends notification request to Notification Service.
+      3. Recipient Resolution: Notification Service queries database for subscribed users and their preferences.
+      4. Channel Selection: Service identifies user preferences (email, push, both) from user profiles.
+      5. Email Dispatch: Email Service sends formatted alert email to subscribed email addresses.
+      6. Push Notification: Push Service sends mobile push notification to registered devices.
+      7. Mobile Alert: User receives push notification on mobile phone with alert summary.
+      8. Notification Badge: Mobile app updates badge count and shows alert in notification center.
+      9. Dashboard Banner: User opens web dashboard and sees banner alert at top of screen.
+      10. Alert Details: User clicks notification to view full alert details and affected assets.
+      11. Action Options: User can acknowledge alert, mute notifications, or adjust threshold settings.
+      12. Notification History: All sent notifications logged in database for audit trail.
+      13. Error Handling: Failed email delivery retries; unavailable push service logs error.
+    category: "notifications"
+    complexity: "medium"

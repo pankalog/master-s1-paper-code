@@ -1,0 +1,2463 @@
+meta:
+  title: OpenRemote Manager HTTP API
+  version: 3.0.0
+ops:
+  - id: doProtocolAssetDiscovery
+    m: GET
+    path: /agent/assetDiscovery/{agentId}
+    params:
+      path:
+        agentId: string
+      query:
+        realm?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetTreeNode[]
+  - id: doProtocolAssetImport
+    m: POST
+    path: /agent/assetImport/{agentId}
+    params:
+      path:
+        agentId: string
+      query:
+        realm?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: FileInfo?
+    returns:
+      "200": AssetTreeNode[]
+  - id: doProtocolInstanceDiscovery
+    m: GET
+    path: /agent/instanceDiscovery/{agentType}
+    params:
+      path:
+        agentType: string
+      query:
+        parentId?: string
+        realm?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AgentObjectObjectObject[]
+  - id: getAlarms
+    m: GET
+    path: /alarm
+    params:
+      query:
+        realm?: string
+        status?: enum(OPEN,ACKNOWLEDGED,IN_PROGRESS,RESOLVED,CLOSED)
+        assetId?: string
+        assigneeId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": SentAlarm[]
+  - id: createAlarm
+    m: POST
+    path: /alarm
+    params:
+      query:
+        assetIds?: string[]
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": SentAlarm
+  - id: removeAlarms
+    m: DELETE
+    path: /alarm
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getAlarm
+    m: GET
+    path: /alarm/{alarmId}
+    params:
+      path:
+        alarmId: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": SentAlarm
+  - id: updateAlarm
+    m: PUT
+    path: /alarm/{alarmId}
+    params:
+      path:
+        alarmId: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: removeAlarm
+    m: DELETE
+    path: /alarm/{alarmId}
+    params:
+      path:
+        alarmId: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getAssetLinks
+    m: GET
+    path: /alarm/{alarmId}/assets
+    params:
+      path:
+        alarmId: int64
+      query:
+        realm?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AlarmAssetLink[]
+  - id: setAssetLinks
+    m: PUT
+    path: /alarm/assets
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: fileUpload
+    m: POST
+    path: /configuration/manager/file
+    params:
+      query:
+        path?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: FileInfo?
+    returns:
+      "200": string
+  - id: getManagerConfig
+    m: GET
+    path: /configuration/manager
+    returns:
+      "200": ManagerAppConfig
+  - id: updateConfiguration
+    m: PUT
+    path: /configuration/manager
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: ManagerAppConfig?
+    returns:
+      "200": ManagerAppConfig
+  - id: getManagerConfigImage
+    m: GET
+    path: /configuration/manager/image/{filename}
+    params:
+      path:
+        filename: string
+    returns:
+      "200": object
+  - id: getAppInfos
+    m: GET
+    path: /apps/info
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getApps
+    m: GET
+    path: /apps
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": string[]
+  - id: getConsoleConfig
+    m: GET
+    path: /apps/consoleConfig
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getAssetDescriptors
+    m: GET
+    path: /model/assetDescriptors
+    params:
+      query:
+        parentId?: string
+        parentType?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetDescriptorObject[]
+  - id: getAssetInfo
+    m: GET
+    path: /model/assetInfo/{assetType}
+    params:
+      path:
+        assetType: string
+      query:
+        parentId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetTypeInfo
+  - id: getAssetInfos
+    m: GET
+    path: /model/assetInfos
+    params:
+      query:
+        parentId?: string
+        parentType?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetTypeInfo[]
+  - id: getMetaItemDescriptors
+    m: GET
+    path: /model/metaItemDescriptors
+    params:
+      query:
+        parentId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": object
+  - id: getValueDescriptorSchema
+    m: GET
+    path: /model/getValueDescriptorSchema
+    params:
+      query:
+        name?: string
+        hash?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": JsonNode
+  - id: getValueDescriptors
+    m: GET
+    path: /model/valueDescriptors
+    params:
+      query:
+        parentId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": object
+  - id: createAsset
+    m: POST
+    path: /asset
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetObject?
+    returns:
+      "200": AssetObject
+  - id: deleteAsset
+    m: DELETE
+    path: /asset
+    params:
+      query:
+        assetId?: string[]
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getUserAssetLinks
+    m: GET
+    path: /asset/user/link
+    params:
+      query:
+        realm?: string
+        userId?: string
+        assetId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": UserAssetLink[]
+  - id: createUserAssetLinks
+    m: POST
+    path: /asset/user/link
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: UserAssetLink[]?
+    returns:
+      "200": any
+  - id: deleteAllUserAssetLinks
+    m: DELETE
+    path: /asset/user/link/{realm}/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: deleteUserAssetLink
+    m: DELETE
+    path: /asset/user/link/{realm}/{userId}/{assetId}
+    params:
+      path:
+        realm: string
+        userId: string
+        assetId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: deleteUserAssetLinks
+    m: POST
+    path: /asset/user/link/delete
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: UserAssetLink[]?
+    returns:
+      "200": any
+  - id: getAsset
+    m: GET
+    path: /asset/{assetId}
+    params:
+      path:
+        assetId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetObject
+  - id: updateAsset
+    m: PUT
+    path: /asset/{assetId}
+    params:
+      path:
+        assetId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetObject?
+    returns:
+      "200": AssetObject
+  - id: getCurrentUserAssets
+    m: GET
+    path: /asset/user/current
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetObject[]
+  - id: getPartialAsset
+    m: GET
+    path: /asset/partial/{assetId}
+    params:
+      path:
+        assetId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetObject
+  - id: queryAssetTree
+    m: POST
+    path: /asset/tree
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetQuery?
+    returns:
+      "200": AssetTree
+  - id: queryAssets
+    m: POST
+    path: /asset/query
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetQuery?
+    returns:
+      "200": AssetObject[]
+  - id: deleteAssetsParent
+    m: DELETE
+    path: /asset/parent
+    params:
+      query:
+        assetIds?: string[]
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: updateAssetParent
+    m: PUT
+    path: /asset/{parentAssetId}/child
+    params:
+      path:
+        parentAssetId: string
+      query:
+        assetIds?: string[]
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: writeAttributeEvents
+    m: PUT
+    path: /asset/attributes/timestamp
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AttributeEvent[]?
+    returns:
+      "200": AttributeWriteResult[]
+  - id: writeAttributeValue
+    m: PUT
+    path: /asset/{assetId}/attribute/{attributeName}
+    params:
+      path:
+        assetId: string
+        attributeName: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: object?
+    returns:
+      default: AttributeWriteResult
+  - id: writeAttributeValue_1
+    m: PUT
+    path: /asset/{assetId}/attribute/{attributeName}/{timestamp}
+    params:
+      path:
+        assetId: string
+        attributeName: string
+        timestamp: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: object?
+    returns:
+      default: AttributeWriteResult
+  - id: writeAttributeValues
+    m: PUT
+    path: /asset/attributes
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AttributeState[]?
+    returns:
+      "200": AttributeWriteResult[]
+  - id: register
+    m: POST
+    path: /console/register
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: ConsoleRegistration
+    returns:
+      "200": ConsoleRegistration
+  - id: createDashboard
+    m: POST
+    path: /dashboard
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Dashboard?
+    returns:
+      "200": Dashboard
+  - id: updateDashboard
+    m: PUT
+    path: /dashboard
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Dashboard?
+    returns:
+      "200": Dashboard
+  - id: getDashboard
+    m: GET
+    path: /dashboard/{realm}/{dashboardId}
+    params:
+      path:
+        realm: string
+        dashboardId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Dashboard
+  - id: deleteDashboard
+    m: DELETE
+    path: /dashboard/{realm}/{dashboardId}
+    params:
+      path:
+        realm: string
+        dashboardId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getAllRealmDashboards
+    m: GET
+    path: /dashboard/all/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Dashboard[]
+  - id: queryDashboards
+    m: POST
+    path: /dashboard/query
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: DashboardQuery?
+    returns:
+      "200": Dashboard[]
+  - id: getDatapointExport
+    m: GET
+    path: /asset/datapoint/export
+    params:
+      query:
+        attributeRefs?: string
+        fromTimestamp?: int64
+        toTimestamp?: int64
+    returns:
+      "200": any
+  - id: getDatapointPeriod
+    m: GET
+    path: /asset/datapoint/periods
+    params:
+      query:
+        assetId?: string
+        attributeName?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": DatapointPeriod
+  - id: getDatapoints
+    m: POST
+    path: /asset/datapoint/{assetId}/{attributeName}
+    params:
+      path:
+        assetId: string
+        attributeName: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetDatapointQuery?
+    returns:
+      "200": ValueDatapointObject[]
+  - id: getPredictedDatapoints
+    m: POST
+    path: /asset/predicted/{assetId}/{attributeName}
+    params:
+      path:
+        assetId: string
+        attributeName: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetDatapointQuery?
+    returns:
+      "200": ValueDatapointObject[]
+  - id: writePredictedDatapoints
+    m: PUT
+    path: /asset/predicted/{assetId}/{attributeName}
+    params:
+      path:
+        assetId: string
+        attributeName: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: ValueDatapointObject[]?
+    returns:
+      "200": any
+  - id: getConnection
+    m: GET
+    path: /gateway/connection/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GatewayConnection
+  - id: setConnection
+    m: PUT
+    path: /gateway/connection/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: GatewayConnection?
+    returns:
+      "200": any
+  - id: deleteConnection
+    m: DELETE
+    path: /gateway/connection/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getConnections
+    m: GET
+    path: /gateway/connection
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GatewayConnection[]
+  - id: deleteConnections
+    m: DELETE
+    path: /gateway/connection
+    params:
+      query:
+        realm?: string[]
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getConnectionStatus
+    m: GET
+    path: /gateway/status/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": enum(DISCONNECTED,CONNECTING,DISCONNECTING,CONNECTED,DISABLED,WAITING,ERROR,STOPPED)
+  - id: getActiveTunnelInfo
+    m: GET
+    path: /gateway/tunnel/{realm}/{id}/{target}/{targetPort}
+    params:
+      path:
+        realm: string
+        id: string
+        target: string
+        targetPort: int32
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GatewayTunnelInfo
+  - id: getAllActiveTunnelInfos
+    m: GET
+    path: /gateway/tunnel/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GatewayTunnelInfo[]
+  - id: getGatewayActiveTunnelInfos
+    m: GET
+    path: /gateway/tunnel/{realm}/{id}
+    params:
+      path:
+        realm: string
+        id: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GatewayTunnelInfo[]
+  - id: startTunnel
+    m: POST
+    path: /gateway/tunnel
+    body: GatewayTunnelInfo?
+    returns:
+      "200": GatewayTunnelInfo
+  - id: stopTunnel
+    m: DELETE
+    path: /gateway/tunnel
+    body: GatewayTunnelInfo?
+    returns:
+      "200": any
+  - id: deleteMap
+    m: DELETE
+    path: /map/deleteMap
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ObjectNode
+  - id: getCustomMapInfo
+    m: GET
+    path: /map/getCustomMapInfo
+    returns:
+      "200": ObjectNode
+  - id: getSettings
+    m: GET
+    path: /map
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ObjectNode
+  - id: saveSettings
+    m: PUT
+    path: /map
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: MapConfig?
+    returns:
+      "200": ObjectNode
+  - id: getSettingsJs
+    m: GET
+    path: /map/js
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ObjectNode
+  - id: getTile
+    m: GET
+    path: /map/tile/{zoom}/{column}/{row}
+    params:
+      path:
+        zoom: int32
+        column: int32
+        row: int32
+    returns:
+      "200": any
+  - id: uploadMap
+    m: POST
+    path: /map/upload
+    params:
+      query:
+        filename?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ObjectNode
+  - id: getNotifications
+    m: GET
+    path: /notification
+    params:
+      query:
+        id?: int64
+        type?: string
+        from?: int64
+        to?: int64
+        realmId?: string
+        userId?: string
+        assetId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": SentNotification[]
+  - id: removeNotifications
+    m: DELETE
+    path: /notification
+    params:
+      query:
+        id?: int64
+        type?: string
+        from?: int64
+        to?: int64
+        realmId?: string
+        userId?: string
+        assetId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: notificationAcknowledged
+    m: PUT
+    path: /notification/{notificationId}/acknowledged
+    params:
+      path:
+        notificationId: int64
+      query:
+        targetId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: JsonNode?
+    returns:
+      "200": any
+  - id: notificationDelivered
+    m: PUT
+    path: /notification/{notificationId}/delivered
+    params:
+      path:
+        notificationId: int64
+      query:
+        targetId?: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: removeNotification
+    m: DELETE
+    path: /notification/{notificationId}
+    params:
+      path:
+        notificationId: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: sendNotification
+    m: POST
+    path: /notification/alert
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Notification?
+    returns:
+      "200": any
+  - id: getProvisioningConfigs
+    m: GET
+    path: /provisioning
+    returns:
+      "200": ProvisioningConfigObjectObject[]
+  - id: createProvisioningConfig
+    m: POST
+    path: /provisioning
+    body: ProvisioningConfigObjectObject?
+    returns:
+      "200": int64
+  - id: updateProvisioningConfig
+    m: PUT
+    path: /provisioning/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: ProvisioningConfigObjectObject?
+    returns:
+      "200": any
+  - id: deleteProvisioningConfig
+    m: DELETE
+    path: /provisioning/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: createAssetRuleset
+    m: POST
+    path: /rules/asset
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetRuleset?
+    returns:
+      "200": int64
+  - id: getGlobalRulesets
+    m: GET
+    path: /rules
+    params:
+      query:
+        language?: enum(JAVASCRIPT,GROOVY,JSON,FLOW)[]
+        fullyPopulate?: boolean
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GlobalRuleset[]
+  - id: createGlobalRuleset
+    m: POST
+    path: /rules
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: GlobalRuleset?
+    returns:
+      "200": int64
+  - id: createRealmRuleset
+    m: POST
+    path: /rules/realm
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: RealmRuleset?
+    returns:
+      "200": int64
+  - id: getAssetRuleset
+    m: GET
+    path: /rules/asset/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetRuleset
+  - id: updateAssetRuleset
+    m: PUT
+    path: /rules/asset/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: AssetRuleset?
+    returns:
+      "200": any
+  - id: deleteAssetRuleset
+    m: DELETE
+    path: /rules/asset/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getGlobalRuleset
+    m: GET
+    path: /rules/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GlobalRuleset
+  - id: updateGlobalRuleset
+    m: PUT
+    path: /rules/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: GlobalRuleset?
+    returns:
+      "200": any
+  - id: deleteGlobalRuleset
+    m: DELETE
+    path: /rules/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getRealmRuleset
+    m: GET
+    path: /rules/realm/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": RealmRuleset
+  - id: updateRealmRuleset
+    m: PUT
+    path: /rules/realm/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: RealmRuleset?
+    returns:
+      "200": any
+  - id: deleteRealmRuleset
+    m: DELETE
+    path: /rules/realm/{id}
+    params:
+      path:
+        id: int64
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getAssetEngineInfo
+    m: GET
+    path: /rules/info/asset/{assetId}
+    params:
+      path:
+        assetId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": RulesEngineInfo
+  - id: getAssetGeofences
+    m: GET
+    path: /rules/geofences/{assetId}
+    params:
+      path:
+        assetId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": GeofenceDefinition[]
+  - id: getAssetRulesets
+    m: GET
+    path: /rules/asset/for/{assetId}
+    params:
+      path:
+        assetId: string
+      query:
+        language?: enum(JAVASCRIPT,GROOVY,JSON,FLOW)[]
+        fullyPopulate?: boolean
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": AssetRuleset[]
+  - id: getGlobalEngineInfo
+    m: GET
+    path: /rules/info/global
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": RulesEngineInfo
+  - id: getRealmEngineInfo
+    m: GET
+    path: /rules/info/realm/{realm}
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": RulesEngineInfo
+  - id: getRealmRulesets
+    m: GET
+    path: /rules/realm/for/{realm}
+    params:
+      path:
+        realm: string
+      query:
+        language?: enum(JAVASCRIPT,GROOVY,JSON,FLOW)[]
+        fullyPopulate?: boolean
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": RealmRuleset[]
+  - id: getAllNodeDefinitions
+    m: GET
+    path: /flow
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Node[]
+  - id: getAllNodeDefinitionsByType
+    m: GET
+    path: /flow/{type}
+    params:
+      path:
+        type: enum(INPUT,PROCESSOR,OUTPUT,THEN)
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Node[]
+  - id: getNodeDefinition
+    m: GET
+    path: /flow/{name}
+    params:
+      path:
+        name: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Node
+  - id: getAllRealms
+    m: GET
+    path: /realm
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Realm[]
+  - id: createRealm
+    m: POST
+    path: /realm
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Realm?
+    returns:
+      "200": any
+  - id: getRealm
+    m: GET
+    path: /realm/{name}
+    params:
+      path:
+        name: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Realm
+  - id: updateRealm
+    m: PUT
+    path: /realm/{name}
+    params:
+      path:
+        name: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Realm?
+    returns:
+      "200": any
+  - id: deleteRealm
+    m: DELETE
+    path: /realm/{name}
+    params:
+      path:
+        name: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getAccessibleRealms
+    m: GET
+    path: /realm/accessible
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Realm[]
+  - id: createUser
+    m: POST
+    path: /user/{realm}/users
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: User?
+    returns:
+      "200": User
+  - id: updateUser
+    m: PUT
+    path: /user/{realm}/users
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: User?
+    returns:
+      "200": User
+  - id: deleteUser
+    m: DELETE
+    path: /user/{realm}/users/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: disconnectUserSession
+    m: GET
+    path: /user/{realm}/disconnect/{sessionID}
+    params:
+      path:
+        realm: string
+        sessionID: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getUser
+    m: GET
+    path: /user/{realm}/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": User
+  - id: getClientRoles
+    m: GET
+    path: /user/{realm}/{clientId}/roles
+    params:
+      path:
+        realm: string
+        clientId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": Role[]
+  - id: updateClientRoles
+    m: PUT
+    path: /user/{realm}/{clientId}/roles
+    params:
+      path:
+        realm: string
+        clientId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Role[]?
+    returns:
+      "200": any
+  - id: getCurrentUser
+    m: GET
+    path: /user/user
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": User
+  - id: getCurrentUserClientRoles
+    m: GET
+    path: /user/userRoles/{clientId}
+    params:
+      path:
+        clientId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": string[]
+  - id: getCurrentUserRealmRoles
+    m: GET
+    path: /user/userRealmRoles
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": string[]
+  - id: getUserClientRoles
+    m: GET
+    path: /user/{realm}/userRoles/{userId}/{clientId}
+    params:
+      path:
+        realm: string
+        userId: string
+        clientId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": string[]
+  - id: updateUserClientRoles
+    m: PUT
+    path: /user/{realm}/userRoles/{userId}/{clientId}
+    params:
+      path:
+        realm: string
+        userId: string
+        clientId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: string[]?
+    returns:
+      "200": any
+  - id: getUserRealmRoles
+    m: GET
+    path: /user/{realm}/userRealmRoles/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": string[]
+  - id: updateUserRealmRoles
+    m: PUT
+    path: /user/{realm}/userRealmRoles/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: string[]?
+    returns:
+      "200": any
+  - id: getUserSessions
+    m: GET
+    path: /user/{realm}/userSessions/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": UserSession[]
+  - id: queryUsers
+    m: POST
+    path: /user/query
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: UserQuery?
+    returns:
+      "200": User[]
+  - id: requestUserPasswordReset
+    m: PUT
+    path: /user/{realm}/request-password-reset/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: requestPasswordReset
+    m: PUT
+    path: /user/request-password-reset
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: resetSecret
+    m: GET
+    path: /user/{realm}/reset-secret/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": string
+  - id: updateSelf
+    m: PUT
+    path: /user/update
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: User?
+    returns:
+      "200": User
+  - id: updateCurrentUserLocale
+    m: PUT
+    path: /user/locale
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: string?
+    returns:
+      "200": any
+  - id: updatePassword
+    m: PUT
+    path: /user/{realm}/reset-password/{userId}
+    params:
+      path:
+        realm: string
+        userId: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Credential?
+    returns:
+      "200": any
+  - id: updateOwnPassword
+    m: PUT
+    path: /user/reset-password
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Credential?
+    returns:
+      "200": any
+  - id: updateRoles
+    m: PUT
+    path: /user/{realm}/roles
+    params:
+      path:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: Role[]?
+    returns:
+      "200": any
+  - id: getService
+    m: GET
+    path: /service/{serviceId}/{instanceId}
+    params:
+      path:
+        serviceId: string
+        instanceId: int32
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ExternalService
+      "404": any
+  - id: heartbeat
+    m: PUT
+    path: /service/{serviceId}/{instanceId}
+    params:
+      path:
+        serviceId: string
+        instanceId: int32
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "204": any
+      "404": any
+  - id: deregisterService
+    m: DELETE
+    path: /service/{serviceId}/{instanceId}
+    params:
+      path:
+        serviceId: string
+        instanceId: int32
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "204": any
+      "404": any
+  - id: getGlobalServices
+    m: GET
+    path: /service/global
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ExternalService[]
+  - id: registerGlobalService
+    m: POST
+    path: /service/global
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: ExternalService
+    returns:
+      "200": ExternalService
+      "400": any
+      "409": any
+  - id: getServices
+    m: GET
+    path: /service
+    params:
+      query:
+        realm: string
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": ExternalService[]
+  - id: registerService
+    m: POST
+    path: /service
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: ExternalService
+    returns:
+      "200": ExternalService
+      "400": any
+      "409": any
+  - id: getEvents
+    m: GET
+    path: /syslog/event
+    params:
+      query:
+        level?: enum(INFO,WARN,ERROR)
+        per_page?: int32
+        page?: int32
+        from?: int64
+        to?: int64
+        category?: enum(ASSET,AGENT,NOTIFICATION,ALARM,RULES,PROTOCOL,GATEWAY,MODEL_AND_VALUES,API,DATA)[]
+        subCategory?: string[]
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: clearEvents
+    m: DELETE
+    path: /syslog/event
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": any
+  - id: getConfig
+    m: GET
+    path: /syslog/config
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    returns:
+      "200": SyslogConfig
+  - id: updateConfig
+    m: PUT
+    path: /syslog/config
+    params:
+      header:
+        Authorization?: string
+        X-Forwarded-Proto?: string
+        X-Forwarded-Host?: string
+    body: SyslogConfig?
+    returns:
+      "200": any
+  - id: getHealthStatus
+    m: GET
+    path: /health
+    returns:
+      "200": object
+  - id: getInfo
+    m: GET
+    path: /info
+    returns:
+      "200": object
+types:
+  AllowedValues: {}
+  AssetObject:
+    id?: string
+    version?: int64
+    createdOn?: date-time
+    name: string
+    accessPublicRead?: boolean
+    parentId?: string
+    realm: string
+    type?: string
+    path?: string[]
+    attributes?: object
+  AssetTreeNode:
+    asset?: AssetObject
+    children?: AssetTreeNode[]
+  AttributeMap:
+    delegate?: object
+  AttributeObject:
+    type?: ValueDescriptorObject
+    value?: object
+    name: string
+    meta?: object
+    timestamp?: int64
+  Future: {}
+  FutureOrPresent: {}
+  Max: {}
+  MetaItemObject:
+    type?: ValueDescriptorObject
+    value?: object
+    name: string
+  MetaMap:
+    delegate?: object
+  Min: {}
+  NotBlank: {}
+  NotEmpty: {}
+  NotNull: {}
+  Past: {}
+  PastOrPresent: {}
+  Pattern: {}
+  Size: {}
+  ValueConstraint:
+    message?: string
+    type: string
+  ValueDescriptorObject:
+    name?: string
+    constraints?: ValueConstraint[]
+    format?: ValueFormat
+    units?: string[]
+    arrayDimensions?: int32
+    metaUseOnly?: boolean
+    jsonType?: string
+  ValueFormat:
+    useGrouping?: boolean
+    minimumIntegerDigits?: int32
+    minimumFractionDigits?: int32
+    maximumFractionDigits?: int32
+    minimumSignificantDigits?: int32
+    maximumSignificantDigits?: int32
+    asBoolean?: boolean
+    asDate?: boolean
+    asSlider?: boolean
+    resolution?: number
+    dateStyle?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    timeStyle?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    dayPeriod?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    hour12?: boolean
+    iso8601?: boolean
+    weekday?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    era?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    year?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    month?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    week?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    day?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    hour?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    minute?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    second?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    fractionalSecondDigits?: int32
+    timeZoneName?: enum(numeric,2-digit,full,long,medium,short,narrow)
+    momentJsFormat?: string
+    asNumber?: boolean
+    asOnOff?: boolean
+    asPressedReleased?: boolean
+    asOpenClosed?: boolean
+    asMomentary?: boolean
+    multiline?: boolean
+  FileInfo:
+    name?: string
+    contents?: string
+    binary?: boolean
+  AgentObjectObjectObject:
+    id?: string
+    version?: int64
+    createdOn?: date-time
+    name: string
+    accessPublicRead?: boolean
+    parentId?: string
+    realm: string
+    type?: string
+    path?: string[]
+    attributes?: object
+  SentAlarm:
+    id?: int64
+    realm: string
+    title?: string
+    content?: string
+    severity: enum(LOW,MEDIUM,HIGH)
+    status: enum(OPEN,ACKNOWLEDGED,IN_PROGRESS,RESOLVED,CLOSED)
+    source: enum(MANUAL,CLIENT,GLOBAL_RULESET,REALM_RULESET,ASSET_RULESET,AGENT)
+    sourceId?: string
+    sourceUsername?: string
+    createdOn?: date-time
+    acknowledgedOn?: date-time
+    lastModified?: date-time
+    assigneeId?: string
+    assigneeUsername?: string
+    asset?: AssetObject[]
+  Alarm:
+    title: string
+    content?: string
+    severity: enum(LOW,MEDIUM,HIGH)
+    assigneeId?: string
+    realm: string
+    status: enum(OPEN,ACKNOWLEDGED,IN_PROGRESS,RESOLVED,CLOSED)
+    sourceId: string
+    source: enum(MANUAL,CLIENT,GLOBAL_RULESET,REALM_RULESET,ASSET_RULESET,AGENT)
+  AlarmAssetLink:
+    id?: Id
+    createdOn?: date-time
+    assetName?: string
+    parentAssetName?: string
+  Id:
+    realm?: string
+    userId?: string
+    assetId?: string
+  ManagerAppConfig:
+    loadLocales?: boolean
+    languages?: object
+    realms?: object
+    pages?: object
+    manager?: ManagerConfig
+  ManagerAppRealmConfig:
+    appTitle?: string
+    styles?: string
+    logo?: string
+    logoMobile?: string
+    favicon?: string
+    language?: string
+    headers?: string[]
+    notifications?: ManagerAppRealmNotificationConfig
+  ManagerAppRealmNotificationConfig:
+    languages?: string[]
+    defaultLanguage?: string
+  ManagerConfig:
+    managerUrl?: string
+    keycloakUrl?: string
+    appVersion?: string
+    realm?: string
+    clientId?: string
+    autoLogin?: boolean
+    consoleAutoEnable?: boolean
+    loadIcons?: boolean
+    pollingIntervalMillis?: int32
+    loadTranslations?: string[]
+    loadDescriptors?: boolean
+    translationsLoadPath?: string
+    skipFallbackToBasicAuth?: boolean
+    applyConfigToAdmin?: boolean
+    auth?: enum(KEYCLOAK,BASIC,NONE)
+    credentials?: UsernamePassword
+    eventProviderType?: enum(WEBSOCKET,POLLING)
+    mapType?: enum(VECTOR,RASTER)
+    configureTranslationsOptions?: object
+    basicLoginProvider?: object
+    defaultLanguage?: string
+  UsernamePassword:
+    username?: string
+    password?: string
+  AgentDescriptor: {}
+  AssetDescriptorObject:
+    name?: string
+    icon?: string
+    colour?: string
+    dynamic?: boolean
+    descriptorType: string
+  AssetTypeInfo:
+    assetDescriptor?: AssetDescriptorObject
+    attributeDescriptors?: AttributeDescriptorObject[]
+    metaItemDescriptors?: MetaItemDescriptorObject[]
+    valueDescriptors?: ValueDescriptorObject[]
+  AttributeDescriptorObject:
+    name?: string
+    type?: ValueDescriptorObject
+    constraints?: ValueConstraint[]
+    format?: ValueFormat
+    units?: string[]
+    meta?: object
+    optional?: boolean
+  MetaItemDescriptorObject:
+    name?: string
+    type?: ValueDescriptorObject
+    constraints?: ValueConstraint[]
+    format?: ValueFormat
+    units?: string[]
+  JsonNode: {}
+  UserAssetLink:
+    id?: Id
+    createdOn?: date-time
+    assetName?: string
+    parentAssetName?: string
+    userFullName?: string
+  AssetTree:
+    assets?: AssetTreeAsset[]
+    hasMore?: boolean
+  AssetTreeAsset:
+    id?: string
+    name?: string
+    type?: string
+    parentId?: string
+    path?: string[]
+    hasChildren?: boolean
+    createdOn?: date-time
+  ArrayPredicate: {}
+  AssetQuery:
+    recursive?: boolean
+    select?: Select
+    access?: enum(PRIVATE,PROTECTED,PUBLIC)
+    ids?: string[]
+    names?: StringPredicate[]
+    parents?: ParentPredicate[]
+    paths?: PathPredicate[]
+    realm?: RealmPredicate
+    userIds?: string[]
+    types?: string[]
+    attributes?: LogicGroupAttributePredicate
+    orderBy?: OrderBy
+    limit?: int32
+    offset?: int32
+  AttributePredicate:
+    name?: StringPredicate
+    negated?: boolean
+    path?: object[]
+    value?: ValuePredicate
+    meta?: NameValuePredicate[]
+    previousValue?: ValuePredicate
+    timestampOlderThan?: string
+  BooleanPredicate: {}
+  CalendarEventPredicate: {}
+  DateTimePredicate: {}
+  GeoJSONGeofencePredicate: {}
+  LogicGroupAttributePredicate:
+    operator?: enum(AND,OR)
+    items?: AttributePredicate[]
+    groups?: LogicGroupAttributePredicate[]
+  NameValuePredicate:
+    name?: StringPredicate
+    negated?: boolean
+    path?: object[]
+    value?: ValuePredicate
+  NumberPredicate: {}
+  OrderBy:
+    property?: enum(CREATED_ON,FIRST_NAME,LAST_NAME,USERNAME,EMAIL)
+    descending?: boolean
+  ParentPredicate:
+    id?: string
+  PathPredicate:
+    path?: string[]
+  RadialGeofencePredicate: {}
+  RealmPredicate:
+    name?: string
+  RectangularGeofencePredicate: {}
+  Select:
+    basic?: boolean
+  StringPredicate:
+    match?: enum(EXACT,BEGIN,END,CONTAINS)
+    caseSensitive?: boolean
+    value?: string
+    negate?: boolean
+  ValueAnyPredicate: {}
+  ValueEmptyPredicate: {}
+  ValuePredicate:
+    predicateType: string
+  AttributeRef:
+    id?: string
+    name: string
+  AttributeWriteResult:
+    ref?: AttributeRef
+    failure?: enum(ASSET_NOT_FOUND,ATTRIBUTE_NOT_FOUND,INSUFFICIENT_ACCESS,INVALID_VALUE,INTERCEPTOR_FAILURE,STATE_STORAGE_FAILED,CANNOT_PROCESS,QUEUE_FULL,UNKNOWN,ASSET_ID_MISSING,ATTRIBUTE_NAME_MISSING)
+  AttributeEvent:
+    attributeState?: AttributeState
+    ref?: AttributeRef
+    value?: object
+    timestamp?: int64
+    messageID?: string
+    deleted?: boolean
+    realm?: string
+    parentId?: string
+    oldValue?: object
+    oldValueTimestamp?: int64
+    path?: string[]
+    assetName?: string
+    assetType?: string
+    createdOn?: date-time
+    type?: ValueDescriptor
+  AttributeState:
+    ref?: AttributeRef
+    value?: object
+  ValueDescriptor:
+    name?: string
+    constraints?: ValueConstraint[]
+    format?: ValueFormat
+    units?: string[]
+    arrayDimensions?: int32
+    metaUseOnly?: boolean
+    jsonType?: string
+  ConsoleProvider:
+    version?: string
+    requiresPermission?: boolean
+    hasPermission?: boolean
+    success?: boolean
+    enabled?: boolean
+    disabled?: boolean
+    data?: object
+  ConsoleRegistration:
+    id?: string
+    name: string
+    version: string
+    platform: string
+    providers: object
+    model?: string
+    apps?: string[]
+  Dashboard:
+    id?: string
+    createdOn?: date-time
+    realm: string
+    version?: int64
+    ownerId?: string
+    access?: enum(PUBLIC,SHARED,PRIVATE)
+    displayName: string
+    template: DashboardTemplate
+  DashboardGridItem:
+    id?: string
+    x?: int32
+    y?: int32
+    w?: int32
+    h?: int32
+    minH?: int32
+    minW?: int32
+    minPixelH?: int32
+    minPixelW?: int32
+    noResize?: boolean
+    noMove?: boolean
+    locked?: boolean
+  DashboardScreenPreset:
+    id?: string
+    displayName: string
+    breakpoint?: int32
+    scalingPreset: enum(WRAP_TO_SINGLE_COLUMN,KEEP_LAYOUT,REDIRECT,BLOCK_DEVICE)
+    redirectDashboardId?: string
+  DashboardTemplate:
+    id?: string
+    columns?: int32
+    maxScreenWidth?: int32
+    refreshInterval?: enum(OFF,ONE_MIN,FIVE_MIN,QUARTER,ONE_HOUR)
+    screenPresets: DashboardScreenPreset[]
+    widgets?: DashboardWidget[]
+  DashboardWidget:
+    id?: string
+    displayName: string
+    gridItem: DashboardGridItem
+    widgetTypeId: string
+    widgetConfig?: object
+  AssetConditions:
+    access?: enum(RESTRICTED,LINKED,REALM)[]
+    minAmount?: enum(AT_LEAST_ONE,ALL,NONE)
+    parents?: ParentPredicate[]
+  Conditions:
+    dashboard?: DashboardConditions
+    asset?: AssetConditions
+  DashboardConditions:
+    access?: enum(PUBLIC,SHARED,PRIVATE)[]
+  DashboardQuery:
+    select?: Select
+    conditions?: Conditions
+    ids?: string[]
+    names?: StringPredicate[]
+    userIds?: string[]
+    realm?: RealmPredicate
+    start?: int32
+    limit?: int32
+  DatapointPeriod:
+    assetId?: string
+    attributeName?: string
+    oldestTimestamp?: int64
+    latestTimestamp?: int64
+  ValueDatapointObject:
+    x?: int64
+    y?: object
+  AssetDatapointAllQuery: {}
+  AssetDatapointIntervalQuery: {}
+  AssetDatapointLTTBQuery: {}
+  AssetDatapointNearestQuery: {}
+  AssetDatapointQuery:
+    fromTimestamp?: int64
+    toTimestamp?: int64
+    fromTime?: date-time
+    toTime?: date-time
+    type: string
+  GatewayAssetSyncRule:
+    excludeAttributes?: string[]
+    excludeAttributeMeta?: object
+    addAttributeMeta?: object
+  GatewayAttributeFilter:
+    matcher?: AssetQuery
+    duration?: string
+    delta?: double
+    valueChange?: boolean
+    skipAlways?: boolean
+    durationParsedMillis?: int64
+  GatewayConnection:
+    localRealm?: string
+    host: string
+    port?: int32
+    realm?: string
+    clientId: string
+    clientSecret: string
+    secured?: boolean
+    attributeFilters?: GatewayAttributeFilter[]
+    assetSyncRules?: object
+    disabled?: boolean
+  GatewayTunnelInfo:
+    realm?: string
+    gatewayId?: string
+    targetPort?: int32
+    target?: string
+    assignedPort?: int32
+    hostname?: string
+    type?: enum(HTTPS,HTTP,TCP)
+    autoCloseTime?: date-time
+    id?: string
+  ObjectNode: {}
+  GeoJsonConfig:
+    source?: object
+    layers?: object[]
+  MapConfig:
+    override?: string
+    options?: object
+    sources?: object
+    glyphs?: string
+    sprite?: string
+    layers?: object[]
+  MapRealmConfig:
+    center?: float[]
+    bounds?: float[]
+    zoom?: int32
+    minZoom?: int32
+    maxZoom?: int32
+    boxZoom?: boolean
+    geocodeUrl?: string
+    geoJson?: GeoJsonConfig
+  MapSourceConfig:
+    type?: string
+    url?: string
+    tiles?: string[]
+    bounds?: float[]
+    scheme?: string
+    minzoom?: int32
+    maxzoom?: int32
+    attribution?: string
+    custom?: boolean
+  AbstractNotificationMessage:
+    type?: string
+  EmailNotificationMessage: {}
+  LocalizedNotificationMessage: {}
+  PushNotificationAction:
+    url?: string
+    data?: object
+    silent?: boolean
+    openInBrowser?: boolean
+    httpMethod?: string
+  PushNotificationButton:
+    title?: string
+    action?: PushNotificationAction
+  PushNotificationMessage: {}
+  Recipient:
+    name?: string
+    address?: string
+  SentNotification:
+    id?: int64
+    name?: string
+    type: string
+    target: enum(REALM,USER,ASSET,CUSTOM)
+    targetId: string
+    source: enum(INTERNAL,CLIENT,GLOBAL_RULESET,REALM_RULESET,ASSET_RULESET)
+    sourceId?: string
+    message?: AbstractNotificationMessage
+    error?: string
+    sentOn?: date-time
+    deliveredOn?: date-time
+    acknowledgedOn?: date-time
+    acknowledgement?: string
+  Notification:
+    name?: string
+    message?: AbstractNotificationMessage
+    targets?: Target[]
+    repeatFrequency?: enum(ALWAYS,ONCE,HOURLY,DAILY,WEEKLY,MONTHLY,ANNUALLY)
+    repeatInterval?: string
+  Target:
+    type?: enum(REALM,USER,ASSET,CUSTOM)
+    id?: string
+    locale?: string
+    allowedLocales?: string[]
+    data?: object
+  ProvisioningConfigObjectObject:
+    id?: int64
+    createdOn?: date-time
+    lastModified?: date-time
+    name: string
+    type?: string
+    realm?: string
+    assetTemplate?: string
+    restrictedUser?: boolean
+    userRoles?: enum(read:admin,read:logs,read:users,read:map,read:assets,read:rules,read:insights,read:alarms,read:services,write:services,write:user,write:admin,write:logs,write:assets,write:attributes,write:rules,write:insights,write:alarms,read,write)[]
+    disabled?: boolean
+    data?: object
+  X509ProvisioningConfig: {}
+  X509ProvisioningData:
+    CACertPEM?: string
+    ignoreExpiryDate?: boolean
+  AssetRuleset:
+    id?: int64
+    version?: int64
+    createdOn?: date-time
+    lastModified?: date-time
+    name: string
+    enabled?: boolean
+    rules?: string
+    lang: enum(JAVASCRIPT,GROOVY,JSON,FLOW)
+    meta?: object
+    status?: enum(READY,DEPLOYED,COMPILATION_ERROR,VALIDITY_PERIOD_ERROR,EXECUTION_ERROR,LOOP_ERROR,DISABLED,PAUSED,EXPIRED,REMOVED,EMPTY)
+    error?: string
+    assetId?: string
+    accessPublicRead?: boolean
+    realm?: string
+  GlobalRuleset:
+    id?: int64
+    version?: int64
+    createdOn?: date-time
+    lastModified?: date-time
+    name: string
+    enabled?: boolean
+    rules?: string
+    lang: enum(JAVASCRIPT,GROOVY,JSON,FLOW)
+    meta?: object
+    status?: enum(READY,DEPLOYED,COMPILATION_ERROR,VALIDITY_PERIOD_ERROR,EXECUTION_ERROR,LOOP_ERROR,DISABLED,PAUSED,EXPIRED,REMOVED,EMPTY)
+    error?: string
+  RealmRuleset:
+    id?: int64
+    version?: int64
+    createdOn?: date-time
+    lastModified?: date-time
+    name: string
+    enabled?: boolean
+    rules?: string
+    lang: enum(JAVASCRIPT,GROOVY,JSON,FLOW)
+    meta?: object
+    status?: enum(READY,DEPLOYED,COMPILATION_ERROR,VALIDITY_PERIOD_ERROR,EXECUTION_ERROR,LOOP_ERROR,DISABLED,PAUSED,EXPIRED,REMOVED,EMPTY)
+    error?: string
+    realm?: string
+    accessPublicRead?: boolean
+  RulesEngineInfo:
+    status?: enum(STOPPED,RUNNING,ERROR)
+    compilationErrorCount?: int32
+    executionErrorCount?: int32
+  GeofenceDefinition:
+    id?: string
+    lat?: double
+    lng?: double
+    radius?: int32
+    httpMethod?: string
+    url?: string
+  Node:
+    id?: string
+    type?: enum(INPUT,PROCESSOR,OUTPUT,THEN)
+    priority?: int32
+    name?: string
+    position?: NodePosition
+    size?: NodePosition
+    internals?: NodeInternal[]
+    inputs?: NodeSocket[]
+    outputs?: NodeSocket[]
+    displayCharacter?: string
+  NodeInternal:
+    name?: string
+    picker?: Picker
+    value?: object
+    breakType?: enum(NEW_LINE,SPACER)
+  NodePosition:
+    x?: float
+    y?: float
+  NodeSocket:
+    id?: string
+    name?: string
+    type?: enum(NUMBER,NUMBER_ARRAY,STRING,BOOLEAN,TRIGGER,COLOR,ANY)
+    nodeId?: string
+    index?: int32
+  Option:
+    name?: string
+    value?: object
+  Picker:
+    type?: enum(TEXT,MULTILINE,NUMBER,DROPDOWN,DOUBLE_DROPDOWN,CHECKBOX,ASSET_ATTRIBUTE,COLOR,DATE)
+    options?: Option[]
+  Realm:
+    id?: string
+    name?: string
+    displayName?: string
+    enabled?: boolean
+    notBefore?: double
+    passwordPolicy?: string[]
+    resetPasswordAllowed?: boolean
+    duplicateEmailsAllowed?: boolean
+    rememberMe?: boolean
+    registrationAllowed?: boolean
+    registrationEmailAsUsername?: boolean
+    verifyEmail?: boolean
+    loginWithEmail?: boolean
+    loginTheme?: string
+    accountTheme?: string
+    adminTheme?: string
+    emailTheme?: string
+    accessTokenLifespan?: int32
+    realmRoles?: RealmRole[]
+  RealmRole:
+    name?: string
+    description?: string
+  User:
+    realm?: string
+    realmId?: string
+    id?: string
+    firstName?: string
+    lastName?: string
+    email?: string
+    enabled?: boolean
+    createdOn?: date-time
+    secret?: string
+    attributes?: object
+    serviceAccount?: boolean
+    username?: string
+  Role:
+    id?: string
+    name?: string
+    description?: string
+    composite?: boolean
+    assigned?: boolean
+    compositeRoleIds?: string[]
+  UserSession:
+    ID?: string
+    username?: string
+    startTimeMillis?: int64
+    remoteAddress?: string
+  AttributeValuePredicate:
+    negated?: boolean
+    name?: StringPredicate
+    value?: StringPredicate
+  UserQuery:
+    realmPredicate?: RealmPredicate
+    assets?: string[]
+    pathPredicate?: PathPredicate
+    ids?: string[]
+    select?: Select
+    usernames?: StringPredicate[]
+    attributes?: AttributeValuePredicate[]
+    clientRoles?: StringPredicate[]
+    realmRoles?: StringPredicate[]
+    serviceUsers?: boolean
+    limit?: int32
+    offset?: int32
+    orderBy?: OrderBy
+  Credential:
+    type?: string
+    value?: string
+    temporary?: boolean
+  ExternalService:
+    realm?: string
+    isGlobal?: boolean
+    serviceId: string
+    instanceId?: int32
+    version?: string
+    icon?: string
+    label: string
+    homepageUrl: string
+    status: enum(AVAILABLE,UNAVAILABLE)
+  SyslogConfig:
+    storedLevel: enum(INFO,WARN,ERROR)
+    storedCategories: enum(ASSET,AGENT,NOTIFICATION,ALARM,RULES,PROTOCOL,GATEWAY,MODEL_AND_VALUES,API,DATA)[]
+    storedMaxAgeMinutes: int32

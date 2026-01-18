@@ -1,6 +1,6 @@
 # OpenRemote Synthetic Data Generation Pipeline
 
-This pipeline generates synthetic training data for LLM-to-Mermaid sequence diagram generation tasks, focused on OpenRemote platform integration and feature implementation scenarios.
+This pipeline generates synthetic training data for LLM-to-MermaidJS sequence diagram generation tasks, focused on OpenRemote platform integration and feature implementation scenarios. Used in my Research Paper for the Cost-of-Error Evaluation Framework Implementation.
 
 ## Overview
 
@@ -18,7 +18,7 @@ Each dataset contains as columns:
 
 ## OpenRemote Context
 
-The generated tasks focus on:
+The generated tasks focus around:
 - **Feature Integration**: Adding new capabilities to the OpenRemote platform
 - **API Interactions**: Asset management, authentication, data processing
 - **System Architecture**: Service communication, authentication flows, data persistence
